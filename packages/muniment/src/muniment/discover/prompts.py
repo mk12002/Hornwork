@@ -48,20 +48,30 @@ def discover(ctx: DiscoveryContext) -> list[Component]:
     return out
 
 
-def _find_system_prompt(obj: object) -> str | None:
-    if isinstance(obj, dict):
+def _find_system_prompt(root: object) -> str | None:
+    """First system prompt in document order.
+
+    Iterative, with visited containers skipped: the input is untrusted, and recursion
+    would let one deeply nested (or self-referencing YAML) file abort the whole scan.
+    """
+    stack: list[object] = [root]
+    seen: set[int] = set()
+    while stack:
+        obj = stack.pop()
+        if not isinstance(obj, (dict, list)) or id(obj) in seen:
+            continue
+        seen.add(id(obj))
+        if isinstance(obj, list):
+            stack.extend(reversed(obj))
+            continue
         for key in ("system_prompt", "system", "systemPrompt", "instructions"):
-            if isinstance(obj.get(key), str):
-                return obj[key]
-        for v in obj.values():
-            found = _find_system_prompt(v)
-            if found:
-                return found
-    elif isinstance(obj, list):
-        for item in obj:
-            found = _find_system_prompt(item)
-            if found:
-                return found
+            value = obj.get(key)
+            if isinstance(value, str):
+                if value:
+                    return value
+                break
+        else:
+            stack.extend(reversed(list(obj.values())))
     return None
 
 

@@ -33,12 +33,23 @@ def _load(ctx: DiscoveryContext, path: Path) -> Any:
         return None
 
 
+def _plain(value: Any) -> str | int | float | None:
+    """``value`` if it is a plain scalar, or the name/id of a mapping; otherwise ``None``.
+
+    Component metadata is serialized into every report, so an untrusted nested value must
+    not reach it: one that is too deep to serialize would abort the whole scan.
+    """
+    if isinstance(value, dict):
+        value = value.get("name") or value.get("id")
+    return value if isinstance(value, (str, int, float)) else None
+
+
 def _tool_names(tools: Any) -> list[str]:
     names: list[str] = []
     if isinstance(tools, list):
         for t in tools:
             if isinstance(t, dict):
-                nm = t.get("name") or (t.get("function") or {}).get("name") or t.get("type")
+                nm = _plain(t.get("name")) or _plain(t.get("function")) or _plain(t.get("type"))
                 if nm:
                     names.append(str(nm))
             elif isinstance(t, str):
@@ -71,7 +82,7 @@ def _classify(data: Any) -> tuple[str, dict[str, Any]] | None:
 def _component(
     path: Path, ctx: DiscoveryContext, framework: str, data: dict[str, Any]
 ) -> Component:
-    name = str(data.get("name") or path.stem)
+    name = str(_plain(data.get("name")) or path.stem)
     tools = _tool_names(data.get("tools"))
     return Component(
         key=f"agent:{name}",
@@ -81,8 +92,8 @@ def _component(
         provenance=Provenance(source=framework),
         metadata={
             "framework": framework,
-            "autonomy": data.get("autonomy"),
-            "model": data.get("model"),
+            "autonomy": _plain(data.get("autonomy")),
+            "model": _plain(data.get("model")),
             "tools": tools,
             "tool_count": len(tools),
             "has_system_prompt": bool(data.get("system_prompt") or data.get("instructions")),

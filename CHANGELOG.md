@@ -8,7 +8,14 @@ All notable changes to Hornwork are documented here. The format is based on
 
 ## [0.4.0] — 2026-12-13
 
-**The suite is now Hornwork.** A rename release: no analysis behaviour changed.
+**The suite is now Hornwork.** A rename release, plus one scan-bypass fix.
+
+### Fixed
+
+- A deeply nested JSON file (on Python 3.12+), or an agent config with a deeply nested `model`,
+  `autonomy` or `name`, crashed `hornwork scan`, so every other risk in the repository went
+  unreported. The walks over untrusted data no longer recurse, and agent metadata keeps only
+  plain values.
 
 ### Changed — Bulwark → Hornwork
 

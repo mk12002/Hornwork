@@ -82,17 +82,26 @@ def looks_like_secret(value: str) -> bool:
     return _looks_like_secret(value)
 
 
-def _iter_strings(obj: Any, path: str = "") -> list[tuple[str, str]]:
-    """Yield (json_path, string_value) for every string in a nested structure."""
+def _iter_strings(root: Any) -> list[tuple[str, str]]:
+    """List (json_path, string_value) for every string in a nested structure.
+
+    Iterative, with visited containers skipped: the input is untrusted, and recursion
+    would let one deeply nested (or self-referencing YAML) schema abort the whole scan.
+    """
     out: list[tuple[str, str]] = []
-    if isinstance(obj, str):
-        out.append((path or "$", obj))
-    elif isinstance(obj, dict):
-        for k, v in obj.items():
-            out.extend(_iter_strings(v, f"{path}.{k}" if path else k))
-    elif isinstance(obj, list):
-        for i, v in enumerate(obj):
-            out.extend(_iter_strings(v, f"{path}[{i}]"))
+    stack: list[tuple[str, Any]] = [("", root)]
+    seen: set[int] = set()
+    while stack:
+        path, obj = stack.pop()
+        if isinstance(obj, str):
+            out.append((path or "$", obj))
+        elif isinstance(obj, (dict, list)) and id(obj) not in seen:
+            seen.add(id(obj))
+            if isinstance(obj, dict):
+                children = [(f"{path}.{k}" if path else str(k), v) for k, v in obj.items()]
+            else:
+                children = [(f"{path}[{i}]", v) for i, v in enumerate(obj)]
+            stack.extend(reversed(children))
     return out
 
 

@@ -28,20 +28,25 @@ def _load_json(file: ArtifactFile) -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
-def _find_key(obj: Any, key: str) -> Any:
-    """Recursively search a nested dict/list for the first value of ``key``."""
-    if isinstance(obj, dict):
-        if key in obj:
+def _find_key(root: Any, key: str) -> Any:
+    """Search a nested dict/list for the first value of ``key``, in document order.
+
+    Iterative, with visited containers skipped: the input is untrusted, and recursion
+    would let one deeply nested config abort the whole scan.
+    """
+    stack: list[Any] = [root]
+    seen: set[int] = set()
+    while stack:
+        obj = stack.pop()
+        if not isinstance(obj, (dict, list)) or id(obj) in seen:
+            continue
+        seen.add(id(obj))
+        if isinstance(obj, list):
+            stack.extend(reversed(obj))
+        elif key not in obj:
+            stack.extend(reversed(list(obj.values())))
+        elif obj[key] is not None:
             return obj[key]
-        for v in obj.values():
-            found = _find_key(v, key)
-            if found is not None:
-                return found
-    elif isinstance(obj, list):
-        for item in obj:
-            found = _find_key(item, key)
-            if found is not None:
-                return found
     return None
 
 
