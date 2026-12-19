@@ -419,7 +419,7 @@ a GitHub Action, and the Apache-2.0 license.
 ## Author and citation
 
 Hornwork is created and maintained by **[Mohit Kumar](https://github.com/mk12002)**
-([AUTHORS.md](AUTHORS.md)). If you use it or its results in research, please cite it with GitHub's
+(ORCID [0009-0001-6632-4193](https://orcid.org/0009-0001-6632-4193), [AUTHORS.md](AUTHORS.md)). If you use it or its results in research, please cite it with GitHub's
 **Cite this repository** button, or:
 
 ```bibtex

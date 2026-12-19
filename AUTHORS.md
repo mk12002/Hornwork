@@ -1,6 +1,7 @@
 # Authors
 
 **Hornwork was created, and is maintained, by [Mohit Kumar](https://github.com/mk12002).**
+ORCID: [0009-0001-6632-4193](https://orcid.org/0009-0001-6632-4193)
 
 That covers the suite and its parts: Bartizan, Keepward, Muniment, and `hornwork-core`.
 
