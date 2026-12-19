@@ -56,11 +56,10 @@ keywords:
   - least-privilege
   - ai-governance
 
-# Uncomment and complete once the Zenodo DOI is minted:
-# identifiers:
-#   - type: doi
-#     value: 10.5281/zenodo.XXXXXXX
-#     description: "Concept DOI — always resolves to the latest release"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25429828
+    description: "Concept DOI — always resolves to the latest release"
 
 # Uncomment once a paper exists, so citations point at the paper:
 # preferred-citation:

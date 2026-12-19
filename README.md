@@ -13,6 +13,7 @@ nothing it inspects is ever loaded, launched, or executed.
 [![CodeQL](https://github.com/mk12002/Hornwork/actions/workflows/codeql.yml/badge.svg)](https://github.com/mk12002/Hornwork/actions/workflows/codeql.yml)
 [![Proof: 18/18 on live inputs](https://img.shields.io/badge/proof-18%2F18%20on%20live%20inputs-brightgreen)](docs/PROOF.md)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25429828.svg)](https://doi.org/10.5281/zenodo.25429828)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 
 ```bash
@@ -428,6 +429,7 @@ Hornwork is created and maintained by **[Mohit Kumar](https://github.com/mk12002
   title   = {Hornwork: a security stack for agentic AI},
   year    = {2026},
   version = {0.4.0},
+  doi     = {10.5281/zenodo.25429828},
   url     = {https://github.com/mk12002/Hornwork}
 }
 ```
