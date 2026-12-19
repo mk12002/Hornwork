@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -8,16 +8,25 @@ version = "0.4.0"
 description = "Least-privilege auditor for AI agents — scan the assembly (part of the Hornwork suite)."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Mohit Kumar", email = "101984997+mk12002@users.noreply.github.com" }]
-keywords = ["security", "ai-agents", "least-privilege", "excessive-agency", "mcp"]
+maintainers = [{ name = "Mohit Kumar", email = "101984997+mk12002@users.noreply.github.com" }]
+keywords = ["security", "ai-agents", "least-privilege", "excessive-agency", "mcp", "static-analysis", "sarif", "offline"]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
     "hornwork-core",
@@ -45,10 +54,11 @@ keepward = "keepward.cli:app"
 
 [project.urls]
 Homepage = "https://github.com/mk12002/Hornwork"
+Documentation = "https://mk12002.github.io/Hornwork/"
 Repository = "https://github.com/mk12002/Hornwork"
-Documentation = "https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_KEEPWARD.md"
-Issues = "https://github.com/mk12002/Hornwork/issues"
 Changelog = "https://github.com/mk12002/Hornwork/blob/main/CHANGELOG.md"
+Issues = "https://github.com/mk12002/Hornwork/issues"
+Security = "https://github.com/mk12002/Hornwork/security/policy"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/keepward"]

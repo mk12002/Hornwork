@@ -401,6 +401,21 @@ and one test ([how](CONTRIBUTING.md)). Good places to start:
 
 If Hornwork saved you from loading something nasty, **⭐ star the repo** — it's how other developers find it.
 
+<!-- toolbox:start -->
+## More tools from the same author
+
+Hornwork is one of five open-source security scanners by [Mohit Kumar](https://github.com/mk12002),
+built on the same principles: static analysis, offline by default, SARIF output for code scanning,
+a GitHub Action, and the Apache-2.0 license.
+
+| Tool | The question it answers | Install |
+|---|---|---|
+| [Stowscan](https://github.com/mk12002/stowscan) | Is this repository safe to open, install and build? | `pip install stowscan` |
+| [Pipeward](https://github.com/mk12002/pipeward) | Can a pull request take over my CI/CD pipeline and its secrets? | `pip install pipeward` |
+| [Permtrail](https://github.com/mk12002/permtrail) | Who in my Kubernetes cluster can become cluster-admin, and how? | `pip install permtrail` |
+| [pqsift](https://github.com/mk12002/pqsift) | Which cryptography will quantum computers break, and what do I fix first? | `pip install pqsift` |
+<!-- toolbox:end -->
+
 ## Author and citation
 
 Hornwork is created and maintained by **[Mohit Kumar](https://github.com/mk12002)**

@@ -31,8 +31,8 @@ jobs:
     permissions:
       id-token: write # PyPI Trusted Publishing (OIDC)
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
@@ -61,7 +61,7 @@ jobs:
           python -m build packages/hornwork-core --outdir dist
           twine check dist/*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-hornwork-core
           path: dist/
@@ -69,7 +69,7 @@ jobs:
       # PyPI attaches its own signed attestations (PEP 740) under Trusted Publishing.
       - name: Publish hornwork-core to PyPI
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
       # Signed *after* publishing: the action writes <file>.sigstore.json next to each
       # input, and those files in dist/ would be rejected by the PyPI upload.
@@ -81,7 +81,7 @@ jobs:
           # across the matrix jobs below; upload with a per-package name instead.
           upload-signing-artifacts: false
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signatures-hornwork-core
           path: dist/*.sigstore.json
@@ -101,8 +101,8 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
@@ -112,14 +112,14 @@ jobs:
           python -m build packages/${{ matrix.package }} --outdir dist
           twine check dist/*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-${{ matrix.package }}
           path: dist/
 
       - name: Publish ${{ matrix.package }} to PyPI
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
       - name: Sign the artifacts (Sigstore, keyless via the workflow's OIDC identity)
         uses: sigstore/gh-action-sigstore-python@v3.0.0
@@ -127,7 +127,7 @@ jobs:
           inputs: ./dist/*.tar.gz ./dist/*.whl
           upload-signing-artifacts: false
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signatures-${{ matrix.package }}
           path: dist/*.sigstore.json
@@ -141,8 +141,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
@@ -164,7 +164,7 @@ jobs:
           inventory muniment scan . --govern --format md > hornwork-governance.md
           test -s hornwork-bom.cyclonedx.json && test -s hornwork-bom.spdx.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hornwork-ai-bom
           path: |

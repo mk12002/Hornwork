@@ -39,7 +39,7 @@ jobs:
       contents: read
       security-events: write # required to upload SARIF
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Scan the poisoned fixture
         id: scan
@@ -86,7 +86,7 @@ jobs:
 
       - name: Upload SARIF to code scanning
         if: always() && hashFiles('bartizan-model.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: bartizan-model.sarif
           category: bartizan-model
@@ -98,7 +98,7 @@ jobs:
     name: Gate the build on findings
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Point `target` at your own model or MCP server. A finding at or above `fail-on`
       # exits non-zero and fails the job — no extra wiring needed.
@@ -124,7 +124,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build the inert context fixtures
         run: python packages/bartizan/fixtures/context/build_fixtures.py "$RUNNER_TEMP/ctx"
@@ -157,7 +157,7 @@ jobs:
 
       - name: Upload SARIF to code scanning
         if: always() && hashFiles('bartizan-context.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: bartizan-context.sarif
           category: bartizan-context
@@ -168,7 +168,7 @@ jobs:
     name: Gate this repository's own agent context
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Scan the repository (must be clean at HIGH)
         uses: ./packages/bartizan
         with:

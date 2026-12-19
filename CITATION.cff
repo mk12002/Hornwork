@@ -13,10 +13,11 @@ message: "If you use this software or its findings in your research, please cite
 type: software
 
 authors:
-  - given-names: Mohit
-    family-names: Kumar
-    alias: mk12002
-    # orcid: "https://orcid.org/0000-0000-0000-0000"   # add your ORCID iD here
+  - family-names: "Kumar"
+    given-names: "Mohit"
+    alias: "mk12002"
+    email: "101984997+mk12002@users.noreply.github.com"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"   # add your free ORCID iD from https://orcid.org
 
 repository-code: "https://github.com/mk12002/Hornwork"
 url: "https://mk12002.github.io/Hornwork/"
