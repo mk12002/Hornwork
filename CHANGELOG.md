@@ -6,6 +6,16 @@ All notable changes to Hornwork are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- A [browser demo](https://huggingface.co/spaces/mk12002/hornwork) that runs the real scanners on
+  the visitor's own machine; nothing pasted or chosen there is uploaded.
+
+### Fixed
+
+- Keepward listed a tool's capabilities in a different order from run to run in `audit` JSON,
+  `import` and hardened configs. They are now sorted, so the same input gives the same report.
+
 ## [0.4.0] — 2026-12-20
 
 **The suite is now Hornwork.** A rename release, plus one scan-bypass fix.

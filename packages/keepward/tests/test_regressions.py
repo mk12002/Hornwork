@@ -142,3 +142,13 @@ def test_clean_assembly_needs_no_hardening() -> None:
     )
     normalize(spec)
     assert not recommend(spec).changes
+
+
+def test_capabilities_serialize_in_a_stable_order() -> None:
+    """They are a set, whose order changed between runs and so changed every JSON report."""
+    from keepward.spec.model import Capability, Tool
+
+    tool = Tool(name="t", capabilities=set(Capability))
+    dumped = tool.model_dump(mode="json")
+    assert dumped["capabilities"] == sorted(c.value for c in Capability)
+    assert Tool.model_validate(dumped) == tool

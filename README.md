@@ -21,6 +21,7 @@ pip install hornwork
 hornwork scan            # audit every AI agent client on your machine — in seconds
 ```
 
+**[Try it in your browser](https://huggingface.co/spaces/mk12002/hornwork)** ·
 **[Proof on real attacks](docs/PROOF.md)** ·
 **[Documentation](https://mk12002.github.io/Hornwork/)** ·
 [Quick start](https://mk12002.github.io/Hornwork/quickstart/) ·

@@ -10,7 +10,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
 
 
 class Capability(StrEnum):
@@ -82,6 +82,11 @@ class Tool(BaseModel):
     capabilities: set[Capability] = Field(default_factory=set)  # filled by normalize
     sandboxed: bool | None = None
     gate: Gate = Gate.NONE
+
+    @field_serializer("capabilities", when_used="json")
+    def _sorted_capabilities(self, value: set[Capability]) -> list[str]:
+        """Sets have no stable order between runs; the same input must give the same report."""
+        return sorted(c.value for c in value)
 
 
 class DataSource(BaseModel):
