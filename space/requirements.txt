@@ -1,4 +1,5 @@
-# Hugging Face Space dependencies.
+# For running the Gradio version (app.py) yourself. The public Space is the static page
+# (index.html + worker.js), which installs the same packages in the visitor's browser.
 #
 # Pinned to the released packages on PyPI, so the Space demos exactly what
 # `pip install hornwork` gives you. Bump all three together on each release.

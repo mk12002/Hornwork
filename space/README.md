@@ -3,10 +3,8 @@ title: Hornwork — AI Agent Supply-Chain Security
 emoji: 🛡️
 colorFrom: indigo
 colorTo: gray
-sdk: gradio
-sdk_version: 5.50.0
-python_version: "3.11"
-app_file: app.py
+sdk: static
+app_file: index.html
 pinned: false
 license: apache-2.0
 short_description: Scan skills & CLAUDE.md, audit an AI agent, or scan a model.
@@ -22,8 +20,8 @@ tags:
 # 🛡️ Hornwork
 
 **Security for the AI agent supply chain.** This Space demos the
-[Hornwork](https://github.com/mk12002/Hornwork) suite in your browser — nothing you paste or
-upload is ever executed. For the full tool: `pip install hornwork && hornwork scan`.
+[Hornwork](https://github.com/mk12002/Hornwork) suite. The scanners run inside your browser: nothing you
+paste or choose is uploaded anywhere, and nothing is ever executed. For the full tool: `pip install hornwork && hornwork scan`.
 
 ## 📜 Scan a skill / CLAUDE.md (Bartizan)
 
@@ -54,12 +52,12 @@ and leaves the decision to you.
 
 ## 🔒 Scan a model (Bartizan)
 
-Upload a model artifact. Bartizan disassembles pickle opcodes and reads format headers to
+Choose a model artifact. Bartizan disassembles pickle opcodes and reads format headers to
 find code-execution payloads, `trust_remote_code`, archive smuggling, and provenance gaps.
 
 **Bartizan never unpickles, imports, or executes what it scans.** It is a static analyzer —
-which is what makes it safe to point at a file you don't trust, and why this public Space
-can accept uploads at all. Uploads are capped at 25 MB; run it locally for real models.
+which is what makes it safe to point at a file you don't trust. Here the file also never
+leaves your computer. Files are capped at 25 MB; run it locally for real models.
 
 On a benchmark of 14 evasive-but-benign pickle payloads — protocol variants,
 `STACK_GLOBAL`, gzip/zlib compression, base64 staging, `.npy` object arrays, torch-style
