@@ -6,7 +6,7 @@ All notable changes to Hornwork are documented here. The format is based on
 
 ## [Unreleased]
 
-## [0.4.0] — 2026-12-13
+## [0.4.0] — 2026-12-20
 
 **The suite is now Hornwork.** A rename release, plus one scan-bypass fix.
 
