@@ -1,15 +1,14 @@
 # Hugging Face Space dependencies.
 #
-# Installed straight from the GitHub repo so the Space always demos the same code the
-# repository ships — no separate copy of the scanners to drift out of sync. Pin to a tag
-# instead of `main` once v0.4.0 is released.
+# Pinned to the released packages on PyPI, so the Space demos exactly what
+# `pip install hornwork` gives you. Bump all three together on each release.
 #
-# `[model]` pulls Bartizan's model-format parsers. hornwork-core is listed explicitly so the
-# install resolves from GitHub even before the packages are on PyPI. Muniment is deliberately not installed: the Space demos the part and
-# assembly layers, and an SBOM generator is not a good interactive demo.
+# `[model]` pulls Bartizan's model-format parsers. Muniment is deliberately not installed:
+# the Space demos the part and assembly layers, and an SBOM generator is not a good
+# interactive demo.
 gradio>=5.0,<6.0
 PyYAML>=6.0
 
-hornwork-core @ git+https://github.com/mk12002/Hornwork.git#subdirectory=packages/hornwork-core
-bartizan[model] @ git+https://github.com/mk12002/Hornwork.git#subdirectory=packages/bartizan
-keepward @ git+https://github.com/mk12002/Hornwork.git#subdirectory=packages/keepward
+hornwork-core==0.4.0
+bartizan[model]==0.4.0
+keepward==0.4.0
