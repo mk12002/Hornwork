@@ -35,7 +35,8 @@ abstract: >-
   agency and toxic tool combinations that no individual component exhibits. Muniment
   inventories the whole system as a standards-based CycloneDX or SPDX AI-BOM with NIST AI
   RMF and EU AI Act control mapping, folding the other two tools' findings in inline.
-  The suite is deterministic-first, never executes or imports the artifacts it inspects,
+  The suite is deterministic-first, never executes or imports the artifacts it inspects
+  (except that opt-in live MCP inspection starts the server to list its tools),
   and expresses its detection logic as YAML rule packs rather than code. It is validated
   at all three levels: a corpus study over public models, an adversarial evasion suite,
   a four-way benchmark against existing pickle scanners, cross-framework invariance and

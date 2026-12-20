@@ -212,6 +212,9 @@ carry a line region, so GitHub code scanning annotates the exact line in a pull 
 A pickle, a `SessionStart` hook and an MCP server launch line are each built to create a file
 **if they ever run**. After model, context, assembly and AI-BOM scans: **0 files created**.
 
+This does not cover live MCP inspection (`hornwork mcp`, `keepward audit --scan-parts`), which has to
+start a stdio server to list its tools.
+
 ![P17](proof/p17.svg)
 
 ### P18: Quality gate

@@ -94,7 +94,9 @@ def audit(
         False, "--recommend", help="Print a least-privilege spec + diff."
     ),
     scan_parts: bool = typer.Option(
-        False, "--scan-parts", help="Scan the MCP servers this assembly wires in with Bartizan."
+        False,
+        "--scan-parts",
+        help="Start the MCP servers this assembly wires in and scan them with Bartizan.",
     ),
     profile: str = typer.Option(
         "balanced", "--profile", help="Audit posture: strict|balanced|permissive."
@@ -111,6 +113,13 @@ def audit(
     except ValueError as exc:
         _err.print(f"[bold red]{exc}[/bold red]")
         raise typer.Exit(code=2) from exc
+
+    if scan_parts:
+        _err.print(
+            "[yellow]note:[/yellow] --scan-parts starts every stdio MCP server in this config — "
+            "their startup code runs with your privileges. No tool is ever invoked. "
+            "Use a container for servers you do not trust."
+        )
 
     scanner = KeepwardScanner(_load_engine(), scan_parts=scan_parts)
     result = scanner.scan(str(target))

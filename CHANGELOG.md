@@ -11,6 +11,13 @@ All notable changes to Hornwork are documented here. The format is based on
 - A [browser demo](https://huggingface.co/spaces/mk12002/hornwork) that runs the real scanners on
   the visitor's own machine; nothing pasted or chosen there is uploaded.
 
+### Security
+
+- `keepward audit --scan-parts`, and `bartizan study` and `bartizan rules debug` on an `mcp` target, start
+  stdio MCP servers just as `bartizan scan mcp` does, but did so without its warning. All of them now warn.
+- The README, PyPI pages and docs said nothing inspected is ever launched. That is true of every static
+  scan but not of live MCP inspection, which has to start a stdio server; they now say so.
+
 ### Fixed
 
 - Keepward listed a tool's capabilities in a different order from run to run in `audit` JSON,

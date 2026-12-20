@@ -196,6 +196,25 @@ def scan_model(
     _finish(result, fail_on)
 
 
+def _warn_if_stdio(target: str) -> None:
+    """Warn before starting a stdio server.
+
+    Enumerating one requires starting it: the protocol has no other way to list tools.
+    Bartizan never *invokes* a tool, but the server's own module-level code runs with the
+    user's privileges. Every command that can do this says so at the moment it happens,
+    rather than leaving it in documentation.
+    """
+    from bartizan.scanners.mcp.client import classify_target
+
+    if classify_target(target)[0] == "stdio":
+        _err.print(
+            "[yellow]note:[/yellow] scanning a stdio server starts it — the server's own "
+            "startup code runs with your privileges. Bartizan never invokes its tools. "
+            "Use a container, or scan the static tool-spec instead "
+            "([bold]bartizan scan toolspec[/bold]) where possible."
+        )
+
+
 @scan_app.command("mcp")
 def scan_mcp(
     target: str = typer.Argument(..., help="Server command (stdio) or URL (sse/http)."),
@@ -209,21 +228,8 @@ def scan_mcp(
 ) -> None:
     """Scan an MCP server for tool-poisoning and permission risks (P1–P9)."""
     from bartizan.scanners.mcp import MCPScanner
-    from bartizan.scanners.mcp.client import classify_target
 
-    transport, _is_remote, _secure = classify_target(target)
-    if transport == "stdio":
-        # Enumerating a stdio server requires starting it: the protocol has no other
-        # way to list tools. Bartizan never *invokes* a tool, but the server's own
-        # module-level code runs with your privileges. Say so at the moment the user
-        # makes the trade, rather than leaving it in documentation.
-        _err.print(
-            "[yellow]note:[/yellow] scanning a stdio server starts it — the server's own "
-            "startup code runs with your privileges. Bartizan never invokes its tools. "
-            "Use a container, or scan the static tool-spec instead "
-            "([bold]bartizan scan toolspec[/bold]) where possible."
-        )
-
+    _warn_if_stdio(target)
     engine = _load_engine()
     scanner = MCPScanner(engine)
     result = scanner.scan(target)
@@ -514,6 +520,7 @@ def _bundle_for(kind: str, target: str, engine: RuleEngine) -> SignalBundle:
     if kind == "mcp":
         from bartizan.scanners.mcp import MCPScanner
 
+        _warn_if_stdio(target)
         return MCPScanner(engine).collect_signals(target)
     if kind == "toolspec":
         from bartizan.scanners.mcp import MCPScanner
@@ -605,6 +612,7 @@ def _study_scanner(engine: RuleEngine) -> Callable[[str, str], ScanResult]:
         if kind == "model":
             return ModelScanner(engine).scan(target)
         if kind == "mcp":
+            _warn_if_stdio(target)
             return MCPScanner(engine).scan(target)
         if kind == "toolspec":
             inv = load_toolspec(Path(target))

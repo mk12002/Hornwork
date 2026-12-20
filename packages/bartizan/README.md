@@ -7,8 +7,9 @@ plug into an agentic system — **ML model artifacts**, **MCP servers**, **agent
 *before* they run.
 
 One engine, one risk taxonomy, one report format, four scan targets. Think `trivy`/`nikto`, but for
-the agent-tooling and model-loading layer. It reads pickle opcodes, MCP tool metadata, and tool
-schemas **statically** — it never loads a model, invokes a tool, or imports repo code. CLI-first,
+the agent-tooling and model-loading layer. It reads pickle opcodes, configs, and tool schemas
+**statically** — it never loads a model, invokes a tool, or imports repo code. The exception is
+`scan mcp` on a stdio command, which has to [start the server](#safety) to list its tools. CLI-first,
 deterministic-first; AI is an optional enrichment layer that is off by default.
 
 **Formats it understands:** pickle (`.bin`/`.pt`/`.ckpt`/`.pkl`/joblib/dill) · safetensors · GGUF ·
@@ -19,7 +20,7 @@ ONNX · Keras (`.h5`/`.keras`) · numpy (`.npy`/`.npz` object arrays) · **Tenso
 
 ```bash
 bartizan scan model    ./path/to/model            # or hf:org/name  (pickle, safetensors, GGUF, ONNX, Keras, npy…)
-bartizan scan mcp      "python server.py"         # stdio command, or an sse/http URL
+bartizan scan mcp      "python server.py"         # stdio command (starts it!), or an sse/http URL
 bartizan scan toolspec tools.json                 # OpenAI / Anthropic / Bedrock / LangChain tool definitions
 bartizan scan context  .                          # skills, CLAUDE.md/AGENTS.md, hooks, MCP configs (static)
 bartizan scan local                               # every agent client on this machine
@@ -225,8 +226,13 @@ a warning — it never crashes or blocks.
 ## Safety
 
 Bartizan is a **defensive** tool. It *detects and reports* risks; it never executes the artifacts it
-scans (no `pickle.load`, no `torch.load`, no importing repo code, no invoking MCP tools). Test
-fixtures that simulate malicious artifacts use **benign, inert markers** only.
+scans (no `pickle.load`, no `torch.load`, no importing repo code, no invoking MCP tools), with one
+exception that the protocol forces: a stdio MCP server must be started before it can list its tools.
+`bartizan scan mcp "<command>"`, and `study` or `rules debug` on an `mcp` target, therefore run that
+server's startup code with your privileges, and print a warning. Run untrusted servers in a container,
+or use `bartizan scan toolspec` on exported definitions, which starts nothing.
+
+Test fixtures that simulate malicious artifacts use **benign, inert markers** only.
 
 See [`docs/PROJECT_REFERENCE_BARTIZAN.md`](https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_BARTIZAN.md) for the full
 design, and the repo-root [`README`](https://github.com/mk12002/Hornwork/blob/main/README.md) / [`HORNWORK.md`](https://github.com/mk12002/Hornwork/blob/main/HORNWORK.md) for how

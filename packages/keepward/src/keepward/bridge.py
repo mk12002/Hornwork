@@ -2,8 +2,9 @@
 
 For each MCP server referenced in the AgentSpec, run Bartizan's MCP scanner on the
 spawn command and merge its P-findings into Keepward's report — turning the A9
-"unscanned parts" advisory into concrete part-level findings. Degrades gracefully
-if Bartizan is not installed or a server can't be reached.
+"unscanned parts" advisory into concrete part-level findings. This starts stdio servers,
+so the CLI warns first. Degrades gracefully if Bartizan is not installed or a server
+can't be reached.
 """
 
 from __future__ import annotations

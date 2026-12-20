@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -60,3 +61,25 @@ def test_short_verbs_alias_the_tool_commands() -> None:
 
     agent = fixtures / "keepward" / "fixtures" / "over_privileged" / "injectable.yaml"
     assert runner.invoke(app, ["audit", str(agent), "-q"]).exit_code == 1
+
+
+def test_every_command_that_starts_an_mcp_server_warns_first(tmp_path: Path) -> None:
+    """Listing a stdio server's tools runs its startup code; static scans never do."""
+    missing = "hornwork-test-no-such-command"
+    config = tmp_path / "mcp.json"
+    config.write_text(json.dumps({"mcpServers": {"x": {"command": missing}}}), encoding="utf-8")
+    corpus = tmp_path / "corpus.txt"
+    corpus.write_text(f"mcp {missing}\n", encoding="utf-8")
+
+    def warns(*args: str) -> bool:
+        result = runner.invoke(app, list(args))
+        assert result.exception is None or isinstance(result.exception, SystemExit)
+        return "with your privileges" in " ".join(result.stderr.split())
+
+    assert warns("mcp", missing)
+    assert warns("audit", str(config), "--scan-parts")
+    assert warns("bartizan", "rules", "debug", "mcp", missing)
+    assert warns("bartizan", "study", str(corpus))
+    assert not warns("audit", str(config))
+    assert not warns("context", str(tmp_path))
+    assert not warns("scan", str(tmp_path), "--offline")

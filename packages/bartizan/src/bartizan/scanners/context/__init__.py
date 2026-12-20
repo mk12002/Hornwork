@@ -11,7 +11,7 @@ Scans what an AI agent reads as *trusted instruction* and what its client
 - MCP client configs in every client dialect, analyzed statically — no server is
   started.
 
-Like every Hornwork scanner it is static: nothing it inspects is executed, imported,
+Unlike live MCP inspection it is fully static: nothing it inspects is executed, imported,
 or launched.
 """
 

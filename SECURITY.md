@@ -54,8 +54,9 @@ PyPI, this table will track supported versions.
 
 ## Our commitments
 
-- **Inspection only.** Hornwork never deserializes or executes what it scans; a regression here is a
-  top-severity bug. Enforced by a test, not only by discipline
+- **Inspection only.** Hornwork never deserializes or executes the models, code, skills, hooks or
+  configs it scans; a regression here is a top-severity bug. Live MCP inspection is the one exception,
+  described below. Enforced by a test, not only by discipline
   (`packages/hornwork-core/tests/test_architecture.py`).
 - **Deterministic-first.** The optional AI layer is off by default and never gates or downgrades a
   deterministic finding. Text sent to a provider is fenced in spotlighting markers, because it comes
@@ -65,8 +66,11 @@ PyPI, this table will track supported versions.
   test time into a temp directory and never committed, because a poisoned instruction file in this
   repository would be read by the coding agents that work on it.
 - **Configs are read, never launched.** The context scanner and the machine audit parse MCP client
-  configs, hooks, and skill scripts as data; no server is started and no command runs. Only
-  `bartizan scan mcp` on a stdio target starts a process, and it warns when it does.
+  configs, hooks, and skill scripts as data; no server is started and no command runs. A
+  stdio MCP server starts only when you ask for live inspection: `hornwork mcp` / `bartizan scan mcp`,
+  `keepward audit --scan-parts`, or `bartizan study` and `bartizan rules debug` on an `mcp` target. The
+  server's startup code then runs with your privileges, so each of these warns first. Use a container
+  for servers you do not trust.
 - **Our own CI surface.** The GitHub Action passes every input through `env:` and validates it, so
   adopting the action cannot introduce a script-injection path into your workflow.
 - **Bounded by default.** Every parse has a named limit with an `BARTIZAN_LIMIT_*` override — opcodes,

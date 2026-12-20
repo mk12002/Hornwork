@@ -5,8 +5,9 @@
 ### Your AI agent runs code you never read. Hornwork reads it first.
 
 Open-source, offline security scanner for the **AI agent supply chain** — models, MCP servers,
-agent skills, `CLAUDE.md` / `AGENTS.md`, hooks, and agent configs. Static analysis only:
-nothing it inspects is ever loaded, launched, or executed.
+agent skills, `CLAUDE.md` / `AGENTS.md`, hooks, and agent configs. Models, skills,
+hooks and configs are only read, never loaded or executed. Live MCP inspection is opt-in and
+[starts the server](#what-is-and-isnt-static).
 
 [![PyPI](https://img.shields.io/pypi/v/hornwork?label=pip%20install%20hornwork&color=2ea44f)](https://pypi.org/project/hornwork/)
 [![CI](https://github.com/mk12002/Hornwork/actions/workflows/ci.yml/badge.svg)](https://github.com/mk12002/Hornwork/actions/workflows/ci.yml)
@@ -39,11 +40,18 @@ hornwork scan            # audit every AI agent client on your machine — in se
 | Known-malicious models on Hugging Face | **CRITICAL on both** — 3/3 real payloads caught (picklescan 2/3, modelscan 2/3, fickling 1/3), 0 false alarms |
 | The published MCP tool-poisoning attack | flagged on all three of its tells |
 | Anthropic's skills repo + GitHub's awesome-copilot (2,000+ files) | low noise — every finding reviewed |
-| Traps built to create a file if executed | **0 files created** — it never runs what it scans |
+| Traps built to create a file if executed | **0 files created** across model, context, agent-config and AI-BOM scans |
 
 Every row is a reproducible script with a screenshot of the real run — see **[docs/PROOF.md](docs/PROOF.md)**.
 
 ---
+
+## What is and isn't static
+
+> Everything above is static, with one exception. A live stdio MCP server has to be started before it can list its
+> tools. `hornwork mcp "<command>"` and `keepward audit --scan-parts` therefore run the server's own startup
+> code with your privileges, though they never call a tool. Both print a warning. Run untrusted servers in a
+> container, or scan exported tool definitions with `hornwork tools tools.json`, which starts nothing.
 
 ## The problem
 
@@ -162,7 +170,7 @@ hornwork scan ./project              # the whole suite: inventory + Bartizan/Kee
 
 hornwork context .                   # skills, CLAUDE.md/AGENTS.md, hooks, MCP configs
 hornwork model hf:org/name@rev       # a Hugging Face model, pinned to an immutable revision
-hornwork mcp "python server.py"      # a live MCP server over stdio (or an sse/http URL)
+hornwork mcp "python server.py"      # a live MCP server: STARTS it, lists its tools, never calls one
 hornwork tools tools.json            # OpenAI / Anthropic / LangChain tool definitions
 hornwork audit agent.yaml            # least-privilege audit of an agent or an MCP config
 hornwork bom ./project               # CycloneDX / SPDX AI-BOM + NIST AI RMF + EU AI Act
@@ -209,7 +217,7 @@ executes or imports the artifacts it scans, and every test fixture uses benign, 
 - importers: manifest YAML · MCP config (**every client dialect**) · **OpenAI Assistants** · **LangChain/LangGraph** · **CrewAI**
 - **MCP server catalog**: infers what well-known servers can do, so toxic flows surface from a `.mcp.json` alone
 - **least-privilege recommendation**: rewrites an over-privileged agent + shows a before/after diff
-- `--scan-parts` runs Bartizan on the MCP servers it wires
+- `--scan-parts` starts the MCP servers it wires and runs Bartizan on them
 
 </td><td valign="top" width="33%">
 
@@ -382,7 +390,8 @@ made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in
 - **Reproducible research angle** — each tool ships a corpus/study harness for an empirical measurement
   of AI-supply-chain hygiene ("we scanned N public artifacts and X% were vulnerable").
 - **Hardened against its own inputs** — a scanner that ingests hostile files must not become the
-  attack. Hornwork inspects **statically** (never `pickle.load`/`torch.load`/imports repo code), caps
+  attack. Hornwork reads artifacts **statically** (never `pickle.load`/`torch.load`/imports repo code; live MCP
+  inspection is the [one exception](#what-is-and-isnt-static)), caps
   every parse (opcode/size/member/decompression-bomb limits, bounded reads), contains symlinks and
   caps files when walking a target tree, bounds MCP connection time, rejects zip-slip in the rule
   feed, bounds regex input to blunt ReDoS, and HTML-escapes all report output (no scanner-report

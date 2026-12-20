@@ -76,7 +76,7 @@ hornwork scan ./my-ai-project
 
 # Or drive each layer directly
 bartizan scan model    hf:org/name@revision
-bartizan scan mcp      "python server.py"
+bartizan scan mcp      "python server.py"   # starts the server to list its tools
 bartizan scan context  .                    # skills, CLAUDE.md, hooks, MCP configs
 bartizan lock --verify                      # fail on drift from hornwork.lock
 keepward audit agent.yaml --recommend
@@ -104,7 +104,7 @@ muniment scan ./project --scan-risk --govern
 | | |
 |---|---|
 | **Deterministic-first** | Fully useful with zero AI. The optional AI layer never removes, downgrades, or gates a deterministic finding. |
-| **Inspection only** | Never `pickle.load`, never `torch.load`, never imports scanned code, never invokes an MCP tool. Enforced by a test. |
+| **Inspection only** | Never `pickle.load`, never `torch.load`, never imports scanned code, never invokes an MCP tool. Enforced by a test. Live MCP inspection is opt-in, and has to start a stdio server to list its tools. |
 | **Bounded** | Every parse has a named limit with an environment override — opcodes, archive members, compression ratio, files walked, connection time. |
 | **Explainable** | Every finding states *what*, *where*, *why it matters*, *how bad*, *how to fix*, and *on what authority*. |
 | **Standards-based** | CycloneDX + SPDX + VEX, SARIF for code scanning, OWASP LLM Top 10 / MITRE ATLAS / CWE / NIST AI RMF / EU AI Act references throughout. |

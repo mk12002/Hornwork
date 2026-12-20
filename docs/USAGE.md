@@ -72,7 +72,8 @@ hornwork lock --verify           # has anything I reviewed silently changed?
 ```
 
 Every tool is **deterministic-first** (fully useful with zero AI), **defensive-only** (it detects and
-reports — it never executes or imports what it scans), and **CI-friendly** (`--fail-on` exit codes +
+reports — it never imports or executes what it scans, except that live MCP inspection has to start a
+stdio server, §4.2), and **CI-friendly** (`--fail-on` exit codes +
 SARIF).
 
 ---
@@ -312,7 +313,7 @@ Key options:
 
 ```bash
 keepward audit agent.yaml --recommend           # ALSO rewrite it to least-privilege + show a diff
-keepward audit agent.yaml --scan-parts          # ALSO run Bartizan on each MCP server it wires in
+keepward audit agent.yaml --scan-parts          # ALSO start each MCP server it wires in and scan it
 keepward audit agent.yaml --profile permissive  # posture: strict | balanced (default) | permissive
 keepward audit agent.yaml --format sarif --fail-on high
 ```
@@ -523,7 +524,8 @@ hornwork scan                (no project: the machine audit)
 ```
 
 `keepward audit --scan-parts` composes one level down: Keepward runs Bartizan on the MCP servers an agent
-wires in, turning the A9 "unscanned parts" advisory into concrete part-level findings.
+wires in, turning the A9 "unscanned parts" advisory into concrete part-level findings. It starts every
+stdio server in the config, with the same risk as §4.2, and warns first.
 
 ---
 
@@ -547,7 +549,9 @@ catalog, and predicate reference.
 Hornwork is a **defensive** project. It *detects and reports* risk; it never executes the artifacts it
 scans — no `pickle.load`, no `torch.load`, no importing repo code, no invoking MCP tools; models are
 inspected via static opcode disassembly, configs via static parsing; MCP client configs, hooks, and
-skill scripts are *read*, never launched. Every test fixture that simulates a malicious artifact uses
+skill scripts are *read*, never launched. The one exception is live inspection of a stdio MCP server
+(`scan mcp`, `--scan-parts`, and `study` or `rules debug` on an `mcp` target), which has to start it (§4.2).
+Every test fixture that simulates a malicious artifact uses
 **benign, inert markers** only (e.g. an `echo` of a sentinel string; hosts under the reserved
 `.invalid` TLD). Agent-context fixtures (a poisoned `AGENTS.md`, a malicious `SKILL.md`) are **built at
 test time into a temp directory** rather than committed — a poisoned instruction file in the

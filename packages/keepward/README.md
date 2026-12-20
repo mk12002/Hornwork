@@ -11,7 +11,7 @@ tool has alone.
 
 ```bash
 keepward audit agent.yaml --recommend         # audit an agent AND rewrite it to least-privilege
-keepward audit config.json --scan-parts       # + run Bartizan on every MCP server it wires in
+keepward audit config.json --scan-parts       # + START every MCP server it wires in and run Bartizan on it
 keepward audit .mcp.json                       # toxic flows across MCP servers — without connecting
 keepward import langchain_agent.py             # normalize any supported config → one AgentSpec
 keepward rules list
@@ -113,8 +113,11 @@ independent gate, so profile and gate compose.
 
 The assembly wires in MCP servers, but are *those* safe? `keepward audit --scan-parts` runs **Bartizan**
 on each wired MCP server and merges its P-findings into the report — turning the A9 "unscanned parts"
-advisory into concrete part-level findings. This is Keepward and Bartizan composing directly; Muniment
-does the same at system scale.
+advisory into concrete part-level findings. This is Keepward and Bartizan composing directly.
+
+> **This starts the servers.** It launches every stdio command in the config, so their startup code runs
+> with your privileges (no tool is ever called). Only use it on servers you trust, or in a container. A
+> plain `keepward audit` starts nothing, and neither does Muniment.
 
 ## How it works
 
@@ -150,7 +153,7 @@ and honesty notes: [`docs/VALIDATION.md`](https://github.com/mk12002/Hornwork/bl
 ## Safety
 
 Keepward is defensive: it inspects configs **statically** (never executes or imports target agent code —
-the LangChain importer parses source with regex), and its fixtures simulate risky assemblies with
+the LangChain importer parses source with regex; only the opt-in `--scan-parts` starts anything), and its fixtures simulate risky assemblies with
 benign, inert tools. See
 [`docs/PROJECT_REFERENCE_KEEPWARD.md`](https://github.com/mk12002/Hornwork/blob/main/docs/PROJECT_REFERENCE_KEEPWARD.md) for the full design.
 
