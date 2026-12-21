@@ -74,7 +74,7 @@ jobs:
       # Signed *after* publishing: the action writes <file>.sigstore.json next to each
       # input, and those files in dist/ would be rejected by the PyPI upload.
       - name: Sign the artifacts (Sigstore, keyless via the workflow's OIDC identity)
-        uses: sigstore/gh-action-sigstore-python@v3.0.0
+        uses: sigstore/gh-action-sigstore-python@v3.5.0
         with:
           inputs: ./dist/*.tar.gz ./dist/*.whl
           # The action's own upload names the artifact after the job id, which collides
@@ -122,7 +122,7 @@ jobs:
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
       - name: Sign the artifacts (Sigstore, keyless via the workflow's OIDC identity)
-        uses: sigstore/gh-action-sigstore-python@v3.0.0
+        uses: sigstore/gh-action-sigstore-python@v3.5.0
         with:
           inputs: ./dist/*.tar.gz ./dist/*.whl
           upload-signing-artifacts: false
