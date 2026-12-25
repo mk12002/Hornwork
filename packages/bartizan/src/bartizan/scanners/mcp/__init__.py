@@ -18,7 +18,9 @@ from bartizan.rules import RuleEngine
 from bartizan.scanners.mcp import descriptions, integrity, permissions, secrets
 from bartizan.scanners.mcp.client import MCPInventory, enumerate_target
 
-__all__ = ["MCPScanner"]
+__all__ = ["CONNECT_ERROR_ID", "MCPScanner"]
+
+CONNECT_ERROR_ID = "BARTIZAN-mcp-connect-error"
 
 Connector = Callable[[str], MCPInventory]
 
@@ -56,7 +58,7 @@ class MCPScanner(Scanner):
         if inventory.connect_error:
             findings.append(
                 Finding(
-                    id="BARTIZAN-mcp-connect-error",
+                    id=CONNECT_ERROR_ID,
                     category="P8",
                     title="Could not connect to or enumerate the MCP server",
                     severity=Severity.INFO,
@@ -69,6 +71,14 @@ class MCPScanner(Scanner):
                     source="analyzer",
                 )
             )
+        unread = [inventory.connect_error] if inventory.connect_error else []
+        if not unread and not (inventory.tools or inventory.resources or inventory.prompts):
+            unread = ["it offers no tools, resources or prompts"]
         return ScanResult(
-            target=target, target_type="mcp", tool="bartizan", findings=dedupe(findings)
+            target=target,
+            target_type="mcp",
+            tool="bartizan",
+            findings=dedupe(findings),
+            coverage="none" if unread else "complete",
+            unread=unread,
         )

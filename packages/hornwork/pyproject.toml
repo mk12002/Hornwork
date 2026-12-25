@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hornwork"
-version = "0.4.0"
+version = "0.5.0"
 description = "The security stack for agentic AI — one CLI over Bartizan, Keepward, and Muniment."
 readme = "README.md"
 requires-python = ">=3.11"

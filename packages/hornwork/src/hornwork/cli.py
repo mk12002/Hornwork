@@ -77,8 +77,18 @@ for _name, _fn, _help in _SHORTCUTS:
 
 _err = err_console()
 
+
+def _print_version(wanted: bool) -> None:
+    if wanted:
+        version()
+        raise typer.Exit()
+
+
 @app.callback()
 def _root(
+    _version: bool = typer.Option(
+        False, "--version", callback=_print_version, is_eager=True, help="Print the version."
+    ),
     verbose: int = typer.Option(
         0,
         "--verbose",
@@ -105,6 +115,9 @@ def scan(
     offline: bool = typer.Option(False, "--offline", help="Skip network (OSV) lookups."),
     ai: bool = typer.Option(False, "--ai", help="Enable optional AI enrichment (off by default)."),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
 ) -> None:
     """Run the whole suite on a project — or, with no project, audit this machine."""
     from hornwork_core.report import render_report
@@ -117,7 +130,7 @@ def scan(
         raise typer.Exit(code=2) from exc
 
     if project is None:
-        _scan_machine(fmt, threshold, quiet=quiet)
+        _scan_machine(fmt, threshold, quiet=quiet, require_complete=require_complete)
         return
 
     from muniment.bom.model import AIBOM
@@ -143,7 +156,7 @@ def scan(
         from muniment.govern import render_governance_md
 
         bom = AIBOM.model_validate(result.meta["aibom"])
-        typer.echo(render_governance_md(result.findings, bom))
+        typer.echo(render_governance_md(result.findings, bom, result.coverage_note()))
     elif fmt in {"cyclonedx", "spdx"}:
         from muniment.cli import _emit
 
@@ -156,10 +169,10 @@ def scan(
             raise typer.Exit(code=2) from exc
         if output:
             typer.echo(output)
-    raise typer.Exit(code=result.exit_code(threshold))
+    raise typer.Exit(code=result.exit_code(threshold, require_complete=require_complete))
 
 
-def _scan_machine(fmt: str, threshold: Severity, *, quiet: bool) -> None:
+def _scan_machine(fmt: str, threshold: Severity, *, quiet: bool, require_complete: bool) -> None:
     from hornwork_core.report import render_report
 
     from hornwork.local import audit_machine
@@ -182,7 +195,7 @@ def _scan_machine(fmt: str, threshold: Severity, *, quiet: bool) -> None:
     output = render_report(result, fmt, quiet=quiet)
     if output:
         typer.echo(output)
-    raise typer.Exit(code=result.exit_code(threshold))
+    raise typer.Exit(code=result.exit_code(threshold, require_complete=require_complete))
 
 
 _HOOK_KINDS = ("model", "toolspec", "context", "agent")
@@ -228,6 +241,8 @@ def hook(
         output = render_report(result, "terminal", quiet=True)
         if output and result.findings:
             typer.echo(output)
+        if result.unread:
+            _err.print(f"{target}: {result.coverage_note()}", style="yellow", markup=False)
         worst_exit = max(worst_exit, result.exit_code(threshold))
     raise typer.Exit(code=worst_exit)
 
@@ -254,6 +269,81 @@ def _hook_scan(kind: str, target: str):  # type: ignore[no-untyped-def]
     from keepward.scanner import KeepwardScanner
 
     return KeepwardScanner(WEngine(w_load_rules())).scan(target)
+
+
+@app.command("observe")
+def observe(
+    target: str = typer.Argument(
+        ..., help="An MCP config, a folder with .mcp.json, a server script, or 'uvx package'."
+    ),
+    server: Optional[str] = typer.Option(  # noqa: UP045
+        None, "--server", "-s", help="Only this server from the config."
+    ),
+    allow: Optional[list[str]] = typer.Option(  # noqa: UP045
+        None, "--allow", help="An address the server may contact. Repeat for several."
+    ),
+    fmt: str = typer.Option("terminal", "--format", "-f", help="terminal|json|html|sarif"),
+    fail_on: str = typer.Option("high", "--fail-on", help="Exit non-zero at/above this severity."),
+    quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be run."
+    ),
+    env: Optional[list[str]] = typer.Option(  # noqa: UP045
+        None, "--env", help="Name of a variable the server needs, such as an API key. It gets a "
+        "made-up value."
+    ),
+    wait: int = typer.Option(
+        0, "--wait", min=0, max=600, help="Keep watching for this many seconds after the last tool."
+    ),
+    shared_kernel: bool = typer.Option(
+        False, "--shared-kernel",
+        help="Allow containers that only a kernel separates from your files. Less safe.",
+    ),
+) -> None:
+    """Experimental: RUN an MCP server in a container without network, and report what it tries.
+
+    Needs Docker. Every tool is called once with made-up input, against a fake internet
+    and with planted secrets. No folder, variable or secret of this machine is passed in. If
+    the sandbox cannot be proven sealed, the server is not started.
+    """
+    from hornwork_core.report import render_report
+    from hornwork_core.severity import parse_severity
+
+    from hornwork.observe import PlanError, SandboxError, entries_for
+    from hornwork.observe import observe as run
+
+    try:
+        threshold = parse_severity(fail_on)
+        entries, root = entries_for(target)
+        entries = [e for e in entries if server in (None, e.name)]
+        if not entries:
+            raise PlanError("no matching MCP server found")
+        for name in env or []:
+            if not name.isidentifier():
+                raise PlanError("--env takes a name only; real values never enter the sandbox")
+            for entry in entries:
+                entry.env[name] = ""
+    except (ValueError, PlanError) as exc:
+        _err.print(str(exc), style="bold red", markup=False)
+        raise typer.Exit(code=2) from exc
+    worst = 0
+    for entry in entries:
+        _err.print(f"running '{entry.name}' in a container without network", style="yellow",
+                   markup=False)
+        try:
+            result = run(entry, root, [a for a in allow or [] if a],
+                         shared_kernel=shared_kernel, wait=wait)
+        except (PlanError, SandboxError) as exc:
+            _err.print(f"{entry.name}: {exc}", style="bold red", markup=False)
+            worst = 2
+            continue
+        output = render_report(result, fmt, quiet=quiet)
+        if output:
+            typer.echo(output)
+        if result.coverage == "none":
+            worst = 2  # nothing ran, so nothing is known
+        worst = max(worst, result.exit_code(threshold, require_complete=require_complete))
+    raise typer.Exit(code=worst)
 
 
 @app.command("version")

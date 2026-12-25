@@ -1,4 +1,4 @@
-"""Map an AIBOM to CycloneDX 1.5 JSON with ML/AI component types.
+"""Map an AIBOM to CycloneDX 1.6 or 1.7 JSON with ML/AI component types.
 
 Rides the standard so existing SBOM tooling can consume the output. Findings are
 attached as component properties (namespaced ``hornwork:*``).
@@ -12,6 +12,10 @@ import json
 from hornwork_core import __version__ as _core_version
 
 from muniment.bom.model import AIBOM, Component, ComponentType
+
+# Many consumers do not read 1.7 yet, so 1.6 is the default. What is written here is
+# valid, and means the same, in both.
+SPEC_VERSIONS = ("1.6", "1.7")
 
 # AIBOM component type → CycloneDX component type.
 _CDX_TYPE: dict[ComponentType, str] = {
@@ -111,7 +115,7 @@ def _cdx_component(component: Component) -> dict:
     if component.provenance.version:
         entry["version"] = component.provenance.version
     if component.provenance.author:
-        entry["author"] = component.provenance.author
+        entry["authors"] = [{"name": component.provenance.author}]
     if component.provenance.hash:
         entry["hashes"] = [{"alg": "SHA-256", "content": component.provenance.hash}]
     purl = _purl(component)
@@ -123,19 +127,33 @@ def _cdx_component(component: Component) -> dict:
     return entry
 
 
-def to_cyclonedx(bom: AIBOM) -> dict:
+def tool_metadata() -> dict:
+    """Which program wrote the document."""
+    return {
+        "components": [
+            {
+                "type": "application",
+                "publisher": "Hornwork",
+                "name": "Muniment",
+                "version": _core_version,
+            }
+        ]
+    }
+
+
+def to_cyclonedx(bom: AIBOM, spec: str = SPEC_VERSIONS[0]) -> dict:
     """Build the CycloneDX document as a dict."""
     deps: dict[str, set[str]] = {}
     for rel in bom.relationships:
         deps.setdefault(rel.src, set()).add(rel.dst)
     return {
         "bomFormat": "CycloneDX",
-        "specVersion": "1.5",
+        "specVersion": spec,
         "serialNumber": _serial(bom),
         "version": 1,
         "metadata": {
             "timestamp": bom.generated_at.isoformat(),
-            "tools": [{"vendor": "Hornwork", "name": "Muniment", "version": _core_version}],
+            "tools": tool_metadata(),
             "component": {"type": "application", "name": bom.project, "bom-ref": bom.project},
         },
         "components": [_cdx_component(c) for c in bom.components],

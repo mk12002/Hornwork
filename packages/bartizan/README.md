@@ -14,7 +14,8 @@ deterministic-first; AI is an optional enrichment layer that is off by default.
 
 **Formats it understands:** pickle (`.bin`/`.pt`/`.ckpt`/`.pkl`/joblib/dill) · safetensors · GGUF ·
 ONNX · Keras (`.h5`/`.keras`) · numpy (`.npy`/`.npz` object arrays) · **TensorFlow SavedModel** ·
-**Flax msgpack** · PMML · gzip/zlib-compressed and base64-nested pickles.
+**Flax msgpack** · PMML · compressed (gzip, zlib, bz2, xz, lzma) and base64-nested pickles, several
+pickles in one file, and joblib's arrays inside a pickle.
 
 ![Bartizan scanning a poisoned model fixture](https://raw.githubusercontent.com/mk12002/Hornwork/main/packages/bartizan/docs/demo.svg?sanitize=true)
 
@@ -26,7 +27,7 @@ bartizan scan context  .                          # skills, CLAUDE.md/AGENTS.md,
 bartizan scan local                               # every agent client on this machine
 bartizan lock          [--verify]                 # pin the reviewed agent supply chain in hornwork.lock
 bartizan study         corpus.txt                 # scan many targets → aggregate stats
-bartizan rules list                               # 92 rules; `rules update --from <feed>` to extend
+bartizan rules list                               # 97 rules; `rules update --from <feed>` to extend
 ```
 
 ## Why
@@ -99,7 +100,7 @@ findings** and exit `0`.
 ## Install
 
 ```bash
-pip install "bartizan[model,mcp]"          # from PyPI (the bare name `bartizan` is an unrelated project)
+pip install "bartizan[model,mcp]"          # from PyPI
 pip install -e ../hornwork-core -e ".[dev,model,mcp]"   # from a checkout of this repo
 ```
 
@@ -130,7 +131,8 @@ bartizan scan model hf:org/name --format sarif --fail-on high > bartizan.sarif
 Bartizan ingests hostile artifacts, so it defends itself: archive inspection caps member count and
 flags **decompression bombs** (extreme size/ratio), pickle disassembly is **opcode-capped and
 streamed** (never loading a multi-GB file into memory), and base64-encoded **nested pickles** are
-decoded one level deep to catch staged payloads. All limits are tunable via `BARTIZAN_LIMIT_*`.
+decoded one level deep to catch staged payloads. All limits are tunable via `BARTIZAN_LIMIT_*`. If a limit
+or a damaged file stops the scan, the report says so (`M2-scan-incomplete`) instead of looking clean.
 
 Two detectors target the 2025 scanner-bypass wave head-on:
 
@@ -138,8 +140,8 @@ Two detectors target the 2025 scanner-bypass wave head-on:
   `model.safetensors` to dodge an extension-based classifier (the picklescan **CVE-2025-10155** bypass
   class) is flagged *and* disassembled anyway. Zero false positives on genuine safe-format files.
 - **Allowlist mode (`--strict`, M3)** — Fickling-style: instead of only blocking known-bad imports, it
-  surfaces any pickle import from a module *outside* the ML allowlist (torch/numpy/collections/…),
-  catching novel callables a denylist has never seen.
+  reports every function or class that ordinary saved models do not refer to, also from trusted modules
+  (`builtins.print`, `numpy.load`), catching novel callables a denylist has never seen.
 
 ### Proven, not just claimed
 
@@ -148,11 +150,13 @@ Bartizan is validated on real data and against a real competitor — see
 
 - **Corpus study** over **19 public HuggingFace models** — 100% had a supply-chain finding, 95% ship
   pickle weights, 89% contain a `REDUCE` opcode. (`python scripts/build_corpus.py` then `bartizan study`.)
-- **Adversarial suite** — 14 evasive-but-benign payloads (protocols 0–5, `STACK_GLOBAL`, gzip/zlib,
-  base64-staged, `.npy`, torch-zip, format-spoofed `.safetensors`). Bartizan flags **14/14**; locked in
+- **Adversarial suite** — 18 evasive-but-benign files (protocols 0–5, `STACK_GLOBAL`, gzip/zlib/bz2/xz,
+  base64-staged, `.npy`, torch-zip, old PyTorch layout, joblib array, format-spoofed `.safetensors`). Bartizan
+  flags **18/18**. They are this project's own; 0.4.0 missed four of them. Locked in
   by `tests/test_adversarial.py`.
-- **Benchmark vs. picklescan** (`scripts/benchmark.py`) — **14/14 vs 10/14** on evasive payloads (Bartizan
-  also decompresses + decodes one level), and **0/18 vs 0/18** false code-exec alarms on benign models.
+- **[Benchmark](https://github.com/mk12002/Hornwork/blob/main/packages/bartizan/docs/BENCHMARK.md)**
+  (`scripts/benchmark.py`) — on those files picklescan 1.0.5 flags 12, modelscan 0.8.8 and fickling 0.1.13
+  flag 9 (25 December 2026). All four raise **0/18** false code-execution alarms on benign models.
 
 ### Corpus study & AI evaluation
 
@@ -169,7 +173,7 @@ A composite action ships in this repo ([`action.yml`](https://github.com/mk12002
 scan, writes a report, and gates on the threshold — pair it with `upload-sarif` for code scanning:
 
 ```yaml
-- uses: mk12002/Hornwork/packages/bartizan@v0.4.0
+- uses: mk12002/Hornwork/packages/bartizan@v0.5.0
   with:
     scan-type: model               # or: mcp | toolspec | context
     target: fixtures/model/poisoned # a path, hf:org/name, an MCP command/URL, or "." for context
@@ -189,7 +193,7 @@ cannot become a script-injection path in your workflow.
 ### Lock the agent supply chain
 
 ```bash
-bartizan lock               # write hornwork.lock (skills, context files, settings, MCP launches)
+bartizan lock               # write hornwork.lock (skills, context files, settings, MCP servers and their code)
 bartizan lock --verify      # in CI: P7 findings on any change since it was locked
 ```
 

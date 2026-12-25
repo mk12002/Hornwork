@@ -22,8 +22,8 @@ authors:
 repository-code: "https://github.com/mk12002/Hornwork"
 url: "https://mk12002.github.io/Hornwork/"
 license: Apache-2.0
-version: 0.4.0
-date-released: 2026-12-20
+version: 0.5.0
+date-released: 2026-12-26
 
 abstract: >-
   Hornwork is a defensive security suite for the AI agent supply chain, composed of three

@@ -35,8 +35,18 @@ app.add_typer(rules_app, name="rules")
 
 _err = err_console()
 
+
+def _print_version(wanted: bool) -> None:
+    if wanted:
+        version()
+        raise typer.Exit()
+
+
 @app.callback()
 def _root(
+    _version: bool = typer.Option(
+        False, "--version", callback=_print_version, is_eager=True, help="Print the version."
+    ),
     verbose: int = typer.Option(
         0,
         "--verbose",
@@ -103,11 +113,17 @@ def audit(
     ),
     ai: bool = typer.Option(False, "--ai", help="Enable optional AI enrichment (off by default)."),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
 ) -> None:
     """Audit an assembled agent for excessive agency (A1–A10)."""
     from keepward.policy import apply_profile, get_profile
     from keepward.scanner import KeepwardScanner
 
+    if not target.exists():
+        _err.print(f"[bold red]no such file: {target}[/bold red]")
+        raise typer.Exit(code=2)
     try:
         prof = get_profile(profile)
     except ValueError as exc:
@@ -130,7 +146,7 @@ def audit(
     if recommend_flag:
         _print_recommendation(result)
 
-    _finish(result, fail_on)
+    _finish(result, fail_on, require_complete)
 
 
 def _print_recommendation(result: ScanResult) -> None:
@@ -147,13 +163,13 @@ def _print_recommendation(result: ScanResult) -> None:
     )
 
 
-def _finish(result: ScanResult, fail_on: str) -> None:
+def _finish(result: ScanResult, fail_on: str, require_complete: bool = False) -> None:
     try:
         threshold = parse_severity(fail_on)
     except ValueError as exc:
         _err.print(f"[bold red]{exc}[/bold red]")
         raise typer.Exit(code=2) from exc
-    raise typer.Exit(code=result.exit_code(threshold))
+    raise typer.Exit(code=result.exit_code(threshold, require_complete=require_complete))
 
 
 @app.command("import")

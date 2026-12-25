@@ -76,6 +76,10 @@ def _emit_pickle(
     emit_analyses(label, {"": analysis}, bundle, strict=strict)
 
 
+def _emit_incomplete(label: str, reason: str, bundle: SignalBundle) -> None:
+    bundle.add("pickle.incomplete", reason, path=label, evidence=reason)
+
+
 def _collect_numpy(
     file: ArtifactFile, bundle: SignalBundle, limits: Limits, *, strict: bool = False
 ) -> None:
@@ -89,20 +93,27 @@ def _collect_numpy(
                         idx >= limits.max_archive_members
                         or info.file_size > limits.max_member_bytes
                     ):
-                        continue
+                        _emit_incomplete(file.relpath, "past the archive size limit", bundle)
+                        break
                     blob = _parse_npy_object_pickle(zf.read(info), limits)
                     if blob:
                         _emit_pickle(
                             f"{file.relpath}::{info.filename}", blob, bundle, limits, strict=strict
                         )
-        except (zipfile.BadZipFile, OSError):
             return
-        return
+        except (zipfile.BadZipFile, OSError, RuntimeError) as exc:
+            if zipfile.is_zipfile(file.path):
+                _emit_incomplete(file.relpath, f"unreadable archive ({exc})", bundle)
+                return
+        # Not a zip at all: numpy looks at the content, not the name, so go on below.
     # Raw .npy: bounded read — header + a capped slice of the payload is all we parse;
     # never slurp a hostile multi-GB array whole.
     try:
         raw = read_bounded(file.path, limits.max_member_bytes + _MAX_HEADER)
     except OSError:
+        return
+    if raw[:1] == b"\x80":  # numpy.load falls back to pickle when the array header is absent
+        _emit_pickle(file.relpath, raw, bundle, limits, strict=strict)
         return
     blob = _parse_npy_object_pickle(raw, limits)
     if blob:

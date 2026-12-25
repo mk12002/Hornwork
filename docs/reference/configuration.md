@@ -45,15 +45,17 @@ disabling the control or crashing the scan.
 
 | Variable | Default | Bounds |
 |---|---|---|
-| `BARTIZAN_LIMIT_PICKLE_OPCODES` | 2,000,000 | opcode flood |
+| `BARTIZAN_LIMIT_PICKLE_OPCODES` | 2,000,000 | opcode flood; shared by all pickles in a file |
 | `BARTIZAN_LIMIT_ARCHIVE_MEMBERS` | 20,000 | member flood |
 | `BARTIZAN_LIMIT_UNCOMPRESSED_BYTES` | 4 GiB | zip bomb, absolute size |
 | `BARTIZAN_LIMIT_COMPRESSION_RATIO` | 100 | zip bomb, ratio |
-| `BARTIZAN_LIMIT_MEMBER_BYTES` | 512 MiB | oversized archive member |
+| `BARTIZAN_LIMIT_MEMBER_BYTES` | 512 MiB | oversized archive member or unpacked file |
 | `BARTIZAN_LIMIT_NESTED_BLOB_BYTES` | 8 MiB | base64-staged payload expansion |
 | `BARTIZAN_LIMIT_MAX_FILES` | 100,000 | directory traversal |
 | `BARTIZAN_LIMIT_CONNECT_TIMEOUT` | 20s | a hung MCP server |
 | `BARTIZAN_STATE_DIR` | `~/.bartizan` | rug-pull baseline store — **set this in CI** |
+
+Reaching a pickle, member or size limit is never silent: the report says what was not read.
 
 ## Noise control
 

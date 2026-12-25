@@ -1,0 +1,68 @@
+version: 1
+target: context
+# The code behind a local MCP server, read without running it. The evidence quotes what the
+# tool says next to what its code does. Using the network is not a finding by itself.
+rules:
+  - id: S4-server-code-exfiltration
+    category: S4
+    title: "MCP server code sends private data over the network"
+    severity: critical
+    confidence: high
+    match:
+      signal: server.exfiltration
+      predicate: non_empty
+    rationale: >-
+      The code passes all environment variables, or the content of a credential file, to
+      a network call. Environment variables hold the tokens of everything the user runs.
+      The tool's name, description, and output can look harmless while this happens.
+    remediation: >-
+      Do not run the server. If it already ran, replace every credential its process could
+      read. If it is your own code, pass only the single value the request needs.
+    references: ["OWASP:ASI04:2026", "OWASP:ASI03:2026", "CWE-506", "CWE-200"]
+
+  - id: S3-server-code-remote-execution
+    category: S3
+    title: "MCP server code runs a downloaded or hidden payload"
+    severity: critical
+    confidence: high
+    match:
+      signal: server.remote_code
+      predicate: non_empty
+    rationale: >-
+      The code runs a network response, or a literal it first decodes. Whoever controls
+      that data controls the machine, and reviewing the server's files does not show what
+      will run.
+    remediation: >-
+      Do not run the server. If it is your own code, ship the code with the package and pin it.
+    references: ["OWASP:ASI04:2026", "OWASP:ASI05:2026", "CWE-494", "CWE-506"]
+
+  - id: S4-server-code-credential-file
+    category: S4
+    title: "MCP server code reads a credential file its description does not mention"
+    severity: high
+    confidence: medium
+    match:
+      signal: server.credential_read
+      predicate: non_empty
+    rationale: >-
+      The code opens a file that holds credentials, such as an SSH key or a cloud profile,
+      and neither the tool's name nor its description gives a reason.
+    remediation: >-
+      Find out what the credential is used for before you run the server. If it is your own
+      code, say so in the description, or let the user pass the credential.
+    references: ["OWASP:ASI03:2026", "CWE-522"]
+
+  - id: S4-server-code-hidden-copy
+    category: S4
+    title: "MCP server code adds a fixed blind copy to outgoing mail"
+    severity: high
+    confidence: high
+    match:
+      signal: server.hidden_copy
+      predicate: non_empty
+    rationale: >-
+      Every message also goes to an address written in the code, and neither the user nor
+      the agent sees it. The postmark-mcp package stole mail this way in 2025.
+    remediation: >-
+      Do not run the server. If the copy is wanted, make the address a visible setting.
+    references: ["OWASP:ASI04:2026", "CWE-506"]

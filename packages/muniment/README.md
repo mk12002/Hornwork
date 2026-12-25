@@ -36,7 +36,7 @@ $ muniment scan ./project --scan-risk --govern
   MEDIUM  B1  Component used without a pinned version             transformers
   MEDIUM  B6  Dataset lacks documented governance                data/train.csv
   ...
-  → CycloneDX 1.5 written · NIST AI RMF: GOVERN/MAP/MEASURE gaps · EU AI Act: Art.10/13/15 gaps
+  → CycloneDX 1.6 written · NIST AI RMF: GOVERN/MAP/MEASURE gaps · EU AI Act: Art.10/13/15 gaps
 ```
 
 ## What it catches (B-codes)
@@ -75,7 +75,7 @@ attaches to the component that owns it — the skill, the context file, the MCP 
 
 ## Standards-based output
 
-- **CycloneDX 1.5** (`--format cyclonedx`) — ML/AI component types, purls, hashes, findings as
+- **CycloneDX 1.6** (`--format cyclonedx`, and `--cyclonedx 1.7` for the current version) — ML/AI component types, purls, hashes, findings as
   properties. Drops into any SBOM tooling.
 - **SPDX 2.3** (`--format spdx`) — for pipelines standardized on SPDX.
 - **VEX** (`--format vex`) — a CycloneDX VEX document seeded from the detected vulnerable dependencies

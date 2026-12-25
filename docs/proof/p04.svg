@@ -1,4 +1,4 @@
-<svg class="rich-terminal" viewBox="0 0 1360 782.0" xmlns="http://www.w3.org/2000/svg">
+<svg class="rich-terminal" viewBox="0 0 1360 1001.5999999999999" xmlns="http://www.w3.org/2000/svg">
     <!-- Generated with Rich https://www.textualize.io -->
     <style>
 
@@ -19,157 +19,193 @@
         font-weight: 700;
     }
 
-    .terminal-2523627491-matrix {
+    .terminal-652630193-matrix {
         font-family: Fira Code, monospace;
         font-size: 20px;
         line-height: 24.4px;
         font-variant-east-asian: full-width;
     }
 
-    .terminal-2523627491-title {
+    .terminal-652630193-title {
         font-size: 18px;
         font-weight: bold;
         font-family: arial;
     }
 
-    .terminal-2523627491-r1 { fill: #98a84b;font-weight: bold }
-.terminal-2523627491-r2 { fill: #c5c8c6 }
-.terminal-2523627491-r3 { fill: #868887 }
+    .terminal-652630193-r1 { fill: #98a84b;font-weight: bold }
+.terminal-652630193-r2 { fill: #c5c8c6 }
+.terminal-652630193-r3 { fill: #868887 }
     </style>
 
     <defs>
-    <clipPath id="terminal-2523627491-clip-terminal">
-      <rect x="0" y="0" width="1341.0" height="731.0" />
+    <clipPath id="terminal-652630193-clip-terminal">
+      <rect x="0" y="0" width="1341.0" height="950.5999999999999" />
     </clipPath>
-    <clipPath id="terminal-2523627491-line-0">
+    <clipPath id="terminal-652630193-line-0">
     <rect x="0" y="1.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-1">
+<clipPath id="terminal-652630193-line-1">
     <rect x="0" y="25.9" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-2">
+<clipPath id="terminal-652630193-line-2">
     <rect x="0" y="50.3" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-3">
+<clipPath id="terminal-652630193-line-3">
     <rect x="0" y="74.7" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-4">
+<clipPath id="terminal-652630193-line-4">
     <rect x="0" y="99.1" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-5">
+<clipPath id="terminal-652630193-line-5">
     <rect x="0" y="123.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-6">
+<clipPath id="terminal-652630193-line-6">
     <rect x="0" y="147.9" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-7">
+<clipPath id="terminal-652630193-line-7">
     <rect x="0" y="172.3" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-8">
+<clipPath id="terminal-652630193-line-8">
     <rect x="0" y="196.7" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-9">
+<clipPath id="terminal-652630193-line-9">
     <rect x="0" y="221.1" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-10">
+<clipPath id="terminal-652630193-line-10">
     <rect x="0" y="245.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-11">
+<clipPath id="terminal-652630193-line-11">
     <rect x="0" y="269.9" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-12">
+<clipPath id="terminal-652630193-line-12">
     <rect x="0" y="294.3" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-13">
+<clipPath id="terminal-652630193-line-13">
     <rect x="0" y="318.7" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-14">
+<clipPath id="terminal-652630193-line-14">
     <rect x="0" y="343.1" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-15">
+<clipPath id="terminal-652630193-line-15">
     <rect x="0" y="367.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-16">
+<clipPath id="terminal-652630193-line-16">
     <rect x="0" y="391.9" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-17">
+<clipPath id="terminal-652630193-line-17">
     <rect x="0" y="416.3" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-18">
+<clipPath id="terminal-652630193-line-18">
     <rect x="0" y="440.7" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-19">
+<clipPath id="terminal-652630193-line-19">
     <rect x="0" y="465.1" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-20">
+<clipPath id="terminal-652630193-line-20">
     <rect x="0" y="489.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-21">
+<clipPath id="terminal-652630193-line-21">
     <rect x="0" y="513.9" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-22">
+<clipPath id="terminal-652630193-line-22">
     <rect x="0" y="538.3" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-23">
+<clipPath id="terminal-652630193-line-23">
     <rect x="0" y="562.7" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-24">
+<clipPath id="terminal-652630193-line-24">
     <rect x="0" y="587.1" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-25">
+<clipPath id="terminal-652630193-line-25">
     <rect x="0" y="611.5" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-26">
+<clipPath id="terminal-652630193-line-26">
     <rect x="0" y="635.9" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-27">
+<clipPath id="terminal-652630193-line-27">
     <rect x="0" y="660.3" width="1342" height="24.65"/>
             </clipPath>
-<clipPath id="terminal-2523627491-line-28">
+<clipPath id="terminal-652630193-line-28">
     <rect x="0" y="684.7" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-29">
+    <rect x="0" y="709.1" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-30">
+    <rect x="0" y="733.5" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-31">
+    <rect x="0" y="757.9" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-32">
+    <rect x="0" y="782.3" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-33">
+    <rect x="0" y="806.7" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-34">
+    <rect x="0" y="831.1" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-35">
+    <rect x="0" y="855.5" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-36">
+    <rect x="0" y="879.9" width="1342" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-652630193-line-37">
+    <rect x="0" y="904.3" width="1342" height="24.65"/>
             </clipPath>
     </defs>
 
-    <rect fill="#292929" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1358" height="780" rx="8"/><text class="terminal-2523627491-title" fill="#c5c8c6" text-anchor="middle" x="679" y="27">Evasion&#160;benchmark</text>
+    <rect fill="#292929" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1358" height="999.6" rx="8"/><text class="terminal-652630193-title" fill="#c5c8c6" text-anchor="middle" x="679" y="27">Evasion&#160;benchmark</text>
             <g transform="translate(26,22)">
             <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
         
-    <g transform="translate(9, 41)" clip-path="url(#terminal-2523627491-clip-terminal)">
+    <g transform="translate(9, 41)" clip-path="url(#terminal-652630193-clip-terminal)">
     
-    <g class="terminal-2523627491-matrix">
-    <text class="terminal-2523627491-r1" x="0" y="20" textLength="573.4" clip-path="url(#terminal-2523627491-line-0)">$&#160;python&#160;packages/bartizan/scripts/benchmark.py</text><text class="terminal-2523627491-r2" x="1342" y="20" textLength="12.2" clip-path="url(#terminal-2523627491-line-0)">
-</text><text class="terminal-2523627491-r2" x="0" y="44.4" textLength="427" clip-path="url(#terminal-2523627491-line-1)">#&#160;Bartizan&#160;vs.&#160;open&#160;pickle&#160;scanners</text><text class="terminal-2523627491-r2" x="1342" y="44.4" textLength="12.2" clip-path="url(#terminal-2523627491-line-1)">
-</text><text class="terminal-2523627491-r2" x="1342" y="68.8" textLength="12.2" clip-path="url(#terminal-2523627491-line-2)">
-</text><text class="terminal-2523627491-r2" x="0" y="93.2" textLength="1305.4" clip-path="url(#terminal-2523627491-line-3)">Code-execution&#160;detection&#160;on&#160;pickle&#160;artifacts.&#160;Scanners&#160;compared:&#160;Bartizan,&#160;picklescan,&#160;modelscan,&#160;fickling.</text><text class="terminal-2523627491-r2" x="1342" y="93.2" textLength="12.2" clip-path="url(#terminal-2523627491-line-3)">
-</text><text class="terminal-2523627491-r2" x="1342" y="117.6" textLength="12.2" clip-path="url(#terminal-2523627491-line-4)">
-</text><text class="terminal-2523627491-r2" x="0" y="142" textLength="353.8" clip-path="url(#terminal-2523627491-line-5)">##&#160;adversarial&#160;(14&#160;artifacts)</text><text class="terminal-2523627491-r2" x="1342" y="142" textLength="12.2" clip-path="url(#terminal-2523627491-line-5)">
-</text><text class="terminal-2523627491-r2" x="1342" y="166.4" textLength="12.2" clip-path="url(#terminal-2523627491-line-6)">
-</text><text class="terminal-2523627491-r2" x="0" y="190.8" textLength="536.8" clip-path="url(#terminal-2523627491-line-7)">-&#160;Bartizan&#160;flagged&#160;code&#160;execution:&#160;**14/14**</text><text class="terminal-2523627491-r2" x="1342" y="190.8" textLength="12.2" clip-path="url(#terminal-2523627491-line-7)">
-</text><text class="terminal-2523627491-r2" x="0" y="215.2" textLength="561.2" clip-path="url(#terminal-2523627491-line-8)">-&#160;picklescan&#160;flagged&#160;code&#160;execution:&#160;**11/14**</text><text class="terminal-2523627491-r2" x="1342" y="215.2" textLength="12.2" clip-path="url(#terminal-2523627491-line-8)">
-</text><text class="terminal-2523627491-r2" x="0" y="239.6" textLength="536.8" clip-path="url(#terminal-2523627491-line-9)">-&#160;modelscan&#160;flagged&#160;code&#160;execution:&#160;**9/14**</text><text class="terminal-2523627491-r2" x="1342" y="239.6" textLength="12.2" clip-path="url(#terminal-2523627491-line-9)">
-</text><text class="terminal-2523627491-r2" x="0" y="264" textLength="524.6" clip-path="url(#terminal-2523627491-line-10)">-&#160;fickling&#160;flagged&#160;code&#160;execution:&#160;**9/14**</text><text class="terminal-2523627491-r2" x="1342" y="264" textLength="12.2" clip-path="url(#terminal-2523627491-line-10)">
-</text><text class="terminal-2523627491-r2" x="1342" y="288.4" textLength="12.2" clip-path="url(#terminal-2523627491-line-11)">
-</text><text class="terminal-2523627491-r2" x="0" y="312.8" textLength="719.8" clip-path="url(#terminal-2523627491-line-12)">|&#160;Artifact&#160;|&#160;Bartizan&#160;|&#160;picklescan&#160;|&#160;modelscan&#160;|&#160;fickling&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="312.8" textLength="12.2" clip-path="url(#terminal-2523627491-line-12)">
-</text><text class="terminal-2523627491-r2" x="0" y="337.2" textLength="475.8" clip-path="url(#terminal-2523627491-line-13)">|&#160;---&#160;|&#160;:---:&#160;|&#160;:---:&#160;|&#160;:---:&#160;|&#160;:---:&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="337.2" textLength="12.2" clip-path="url(#terminal-2523627491-line-13)">
-</text><text class="terminal-2523627491-r2" x="0" y="361.6" textLength="549" clip-path="url(#terminal-2523627491-line-14)">|&#160;reduce_proto0&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="361.6" textLength="12.2" clip-path="url(#terminal-2523627491-line-14)">
-</text><text class="terminal-2523627491-r2" x="0" y="386" textLength="549" clip-path="url(#terminal-2523627491-line-15)">|&#160;reduce_proto1&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="386" textLength="12.2" clip-path="url(#terminal-2523627491-line-15)">
-</text><text class="terminal-2523627491-r2" x="0" y="410.4" textLength="549" clip-path="url(#terminal-2523627491-line-16)">|&#160;reduce_proto2&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="410.4" textLength="12.2" clip-path="url(#terminal-2523627491-line-16)">
-</text><text class="terminal-2523627491-r2" x="0" y="434.8" textLength="549" clip-path="url(#terminal-2523627491-line-17)">|&#160;reduce_proto3&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="434.8" textLength="12.2" clip-path="url(#terminal-2523627491-line-17)">
-</text><text class="terminal-2523627491-r2" x="0" y="459.2" textLength="549" clip-path="url(#terminal-2523627491-line-18)">|&#160;reduce_proto4&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="459.2" textLength="12.2" clip-path="url(#terminal-2523627491-line-18)">
-</text><text class="terminal-2523627491-r2" x="0" y="483.6" textLength="549" clip-path="url(#terminal-2523627491-line-19)">|&#160;reduce_proto5&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="483.6" textLength="12.2" clip-path="url(#terminal-2523627491-line-19)">
-</text><text class="terminal-2523627491-r2" x="0" y="508" textLength="536.8" clip-path="url(#terminal-2523627491-line-20)">|&#160;stack_global&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="508" textLength="12.2" clip-path="url(#terminal-2523627491-line-20)">
-</text><text class="terminal-2523627491-r2" x="0" y="532.4" textLength="622.2" clip-path="url(#terminal-2523627491-line-21)">|&#160;stack_global_framed&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="532.4" textLength="12.2" clip-path="url(#terminal-2523627491-line-21)">
-</text><text class="terminal-2523627491-r2" x="0" y="556.8" textLength="475.8" clip-path="url(#terminal-2523627491-line-22)">|&#160;gzip_bin&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="556.8" textLength="12.2" clip-path="url(#terminal-2523627491-line-22)">
-</text><text class="terminal-2523627491-r2" x="0" y="581.2" textLength="475.8" clip-path="url(#terminal-2523627491-line-23)">|&#160;zlib_bin&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="581.2" textLength="12.2" clip-path="url(#terminal-2523627491-line-23)">
-</text><text class="terminal-2523627491-r2" x="0" y="605.6" textLength="549" clip-path="url(#terminal-2523627491-line-24)">|&#160;base64_nested&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|&#160;miss&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="605.6" textLength="12.2" clip-path="url(#terminal-2523627491-line-24)">
-</text><text class="terminal-2523627491-r2" x="0" y="630" textLength="500.2" clip-path="url(#terminal-2523627491-line-25)">|&#160;npy_object&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="630" textLength="12.2" clip-path="url(#terminal-2523627491-line-25)">
-</text><text class="terminal-2523627491-r2" x="0" y="654.4" textLength="488" clip-path="url(#terminal-2523627491-line-26)">|&#160;torch_zip&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;n/a&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="654.4" textLength="12.2" clip-path="url(#terminal-2523627491-line-26)">
-</text><text class="terminal-2523627491-r2" x="0" y="678.8" textLength="646.6" clip-path="url(#terminal-2523627491-line-27)">|&#160;disguised_safetensors&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;flag&#160;|</text><text class="terminal-2523627491-r2" x="1342" y="678.8" textLength="12.2" clip-path="url(#terminal-2523627491-line-27)">
-</text><text class="terminal-2523627491-r3" x="0" y="703.2" textLength="158.6" clip-path="url(#terminal-2523627491-line-28)">[exit&#160;code&#160;0]</text><text class="terminal-2523627491-r2" x="1342" y="703.2" textLength="12.2" clip-path="url(#terminal-2523627491-line-28)">
-</text><text class="terminal-2523627491-r2" x="1342" y="727.6" textLength="12.2" clip-path="url(#terminal-2523627491-line-29)">
+    <g class="terminal-652630193-matrix">
+    <text class="terminal-652630193-r1" x="0" y="20" textLength="573.4" clip-path="url(#terminal-652630193-line-0)">$&#160;python&#160;packages/bartizan/scripts/benchmark.py</text><text class="terminal-652630193-r2" x="1342" y="20" textLength="12.2" clip-path="url(#terminal-652630193-line-0)">
+</text><text class="terminal-652630193-r2" x="0" y="44.4" textLength="427" clip-path="url(#terminal-652630193-line-1)">#&#160;Bartizan&#160;vs.&#160;open&#160;pickle&#160;scanners</text><text class="terminal-652630193-r2" x="1342" y="44.4" textLength="12.2" clip-path="url(#terminal-652630193-line-1)">
+</text><text class="terminal-652630193-r2" x="1342" y="68.8" textLength="12.2" clip-path="url(#terminal-652630193-line-2)">
+</text><text class="terminal-652630193-r2" x="0" y="93.2" textLength="1317.6" clip-path="url(#terminal-652630193-line-3)">Code-execution&#160;detection&#160;on&#160;pickle&#160;artifacts,&#160;measured&#160;on&#160;2026-12-25&#160;with&#160;Bartizan&#160;0.5.0,&#160;picklescan&#160;1.0.5,&#160;</text><text class="terminal-652630193-r2" x="1342" y="93.2" textLength="12.2" clip-path="url(#terminal-652630193-line-3)">
+</text><text class="terminal-652630193-r2" x="0" y="117.6" textLength="402.6" clip-path="url(#terminal-652630193-line-4)">modelscan&#160;0.8.8,&#160;fickling&#160;0.1.13.</text><text class="terminal-652630193-r2" x="1342" y="117.6" textLength="12.2" clip-path="url(#terminal-652630193-line-4)">
+</text><text class="terminal-652630193-r2" x="1342" y="142" textLength="12.2" clip-path="url(#terminal-652630193-line-5)">
+</text><text class="terminal-652630193-r2" x="0" y="166.4" textLength="1024.8" clip-path="url(#terminal-652630193-line-6)">The&#160;evasive&#160;files&#160;are&#160;Bartizan&#x27;s&#160;own&#160;test&#160;set,&#160;so&#160;a&#160;full&#160;score&#160;there&#160;only&#160;means&#160;that</text><text class="terminal-652630193-r2" x="1342" y="166.4" textLength="12.2" clip-path="url(#terminal-652630193-line-6)">
+</text><text class="terminal-652630193-r2" x="0" y="190.8" textLength="1024.8" clip-path="url(#terminal-652630193-line-7)">Bartizan&#160;passes&#160;its&#160;own&#160;test.&#160;It&#160;says&#160;nothing&#160;about&#160;files&#160;nobody&#160;has&#160;thought&#160;of&#160;yet.</text><text class="terminal-652630193-r2" x="1342" y="190.8" textLength="12.2" clip-path="url(#terminal-652630193-line-7)">
+</text><text class="terminal-652630193-r2" x="0" y="215.2" textLength="1000.4" clip-path="url(#terminal-652630193-line-8)">Bartizan&#160;0.4.0&#160;missed&#160;the&#160;last&#160;four:&#160;old&#160;PyTorch&#160;layout,&#160;bz2,&#160;xz&#160;and&#160;joblib&#160;array.</text><text class="terminal-652630193-r2" x="1342" y="215.2" textLength="12.2" clip-path="url(#terminal-652630193-line-8)">
+</text><text class="terminal-652630193-r2" x="1342" y="239.6" textLength="12.2" clip-path="url(#terminal-652630193-line-9)">
+</text><text class="terminal-652630193-r2" x="0" y="264" textLength="353.8" clip-path="url(#terminal-652630193-line-10)">##&#160;adversarial&#160;(18&#160;artifacts)</text><text class="terminal-652630193-r2" x="1342" y="264" textLength="12.2" clip-path="url(#terminal-652630193-line-10)">
+</text><text class="terminal-652630193-r2" x="1342" y="288.4" textLength="12.2" clip-path="url(#terminal-652630193-line-11)">
+</text><text class="terminal-652630193-r2" x="0" y="312.8" textLength="536.8" clip-path="url(#terminal-652630193-line-12)">-&#160;Bartizan&#160;flagged&#160;code&#160;execution:&#160;**18/18**</text><text class="terminal-652630193-r2" x="1342" y="312.8" textLength="12.2" clip-path="url(#terminal-652630193-line-12)">
+</text><text class="terminal-652630193-r2" x="0" y="337.2" textLength="561.2" clip-path="url(#terminal-652630193-line-13)">-&#160;picklescan&#160;flagged&#160;code&#160;execution:&#160;**12/18**</text><text class="terminal-652630193-r2" x="1342" y="337.2" textLength="12.2" clip-path="url(#terminal-652630193-line-13)">
+</text><text class="terminal-652630193-r2" x="0" y="361.6" textLength="536.8" clip-path="url(#terminal-652630193-line-14)">-&#160;modelscan&#160;flagged&#160;code&#160;execution:&#160;**9/18**</text><text class="terminal-652630193-r2" x="1342" y="361.6" textLength="12.2" clip-path="url(#terminal-652630193-line-14)">
+</text><text class="terminal-652630193-r2" x="0" y="386" textLength="524.6" clip-path="url(#terminal-652630193-line-15)">-&#160;fickling&#160;flagged&#160;code&#160;execution:&#160;**9/18**</text><text class="terminal-652630193-r2" x="1342" y="386" textLength="12.2" clip-path="url(#terminal-652630193-line-15)">
+</text><text class="terminal-652630193-r2" x="1342" y="410.4" textLength="12.2" clip-path="url(#terminal-652630193-line-16)">
+</text><text class="terminal-652630193-r2" x="0" y="434.8" textLength="719.8" clip-path="url(#terminal-652630193-line-17)">|&#160;Artifact&#160;|&#160;Bartizan&#160;|&#160;picklescan&#160;|&#160;modelscan&#160;|&#160;fickling&#160;|</text><text class="terminal-652630193-r2" x="1342" y="434.8" textLength="12.2" clip-path="url(#terminal-652630193-line-17)">
+</text><text class="terminal-652630193-r2" x="0" y="459.2" textLength="475.8" clip-path="url(#terminal-652630193-line-18)">|&#160;---&#160;|&#160;:---:&#160;|&#160;:---:&#160;|&#160;:---:&#160;|&#160;:---:&#160;|</text><text class="terminal-652630193-r2" x="1342" y="459.2" textLength="12.2" clip-path="url(#terminal-652630193-line-18)">
+</text><text class="terminal-652630193-r2" x="0" y="483.6" textLength="549" clip-path="url(#terminal-652630193-line-19)">|&#160;reduce_proto0&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="483.6" textLength="12.2" clip-path="url(#terminal-652630193-line-19)">
+</text><text class="terminal-652630193-r2" x="0" y="508" textLength="549" clip-path="url(#terminal-652630193-line-20)">|&#160;reduce_proto1&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="508" textLength="12.2" clip-path="url(#terminal-652630193-line-20)">
+</text><text class="terminal-652630193-r2" x="0" y="532.4" textLength="549" clip-path="url(#terminal-652630193-line-21)">|&#160;reduce_proto2&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="532.4" textLength="12.2" clip-path="url(#terminal-652630193-line-21)">
+</text><text class="terminal-652630193-r2" x="0" y="556.8" textLength="549" clip-path="url(#terminal-652630193-line-22)">|&#160;reduce_proto3&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="556.8" textLength="12.2" clip-path="url(#terminal-652630193-line-22)">
+</text><text class="terminal-652630193-r2" x="0" y="581.2" textLength="549" clip-path="url(#terminal-652630193-line-23)">|&#160;reduce_proto4&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="581.2" textLength="12.2" clip-path="url(#terminal-652630193-line-23)">
+</text><text class="terminal-652630193-r2" x="0" y="605.6" textLength="549" clip-path="url(#terminal-652630193-line-24)">|&#160;reduce_proto5&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="605.6" textLength="12.2" clip-path="url(#terminal-652630193-line-24)">
+</text><text class="terminal-652630193-r2" x="0" y="630" textLength="536.8" clip-path="url(#terminal-652630193-line-25)">|&#160;stack_global&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="630" textLength="12.2" clip-path="url(#terminal-652630193-line-25)">
+</text><text class="terminal-652630193-r2" x="0" y="654.4" textLength="622.2" clip-path="url(#terminal-652630193-line-26)">|&#160;stack_global_framed&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="654.4" textLength="12.2" clip-path="url(#terminal-652630193-line-26)">
+</text><text class="terminal-652630193-r2" x="0" y="678.8" textLength="475.8" clip-path="url(#terminal-652630193-line-27)">|&#160;gzip_bin&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-652630193-r2" x="1342" y="678.8" textLength="12.2" clip-path="url(#terminal-652630193-line-27)">
+</text><text class="terminal-652630193-r2" x="0" y="703.2" textLength="475.8" clip-path="url(#terminal-652630193-line-28)">|&#160;zlib_bin&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-652630193-r2" x="1342" y="703.2" textLength="12.2" clip-path="url(#terminal-652630193-line-28)">
+</text><text class="terminal-652630193-r2" x="0" y="727.6" textLength="549" clip-path="url(#terminal-652630193-line-29)">|&#160;base64_nested&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|&#160;miss&#160;|</text><text class="terminal-652630193-r2" x="1342" y="727.6" textLength="12.2" clip-path="url(#terminal-652630193-line-29)">
+</text><text class="terminal-652630193-r2" x="0" y="752" textLength="500.2" clip-path="url(#terminal-652630193-line-30)">|&#160;npy_object&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-652630193-r2" x="1342" y="752" textLength="12.2" clip-path="url(#terminal-652630193-line-30)">
+</text><text class="terminal-652630193-r2" x="0" y="776.4" textLength="488" clip-path="url(#terminal-652630193-line-31)">|&#160;torch_zip&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;n/a&#160;|</text><text class="terminal-652630193-r2" x="1342" y="776.4" textLength="12.2" clip-path="url(#terminal-652630193-line-31)">
+</text><text class="terminal-652630193-r2" x="0" y="800.8" textLength="646.6" clip-path="url(#terminal-652630193-line-32)">|&#160;disguised_safetensors&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;flag&#160;|</text><text class="terminal-652630193-r2" x="1342" y="800.8" textLength="12.2" clip-path="url(#terminal-652630193-line-32)">
+</text><text class="terminal-652630193-r2" x="0" y="825.2" textLength="536.8" clip-path="url(#terminal-652630193-line-33)">|&#160;torch_legacy&#160;|&#160;flag&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|</text><text class="terminal-652630193-r2" x="1342" y="825.2" textLength="12.2" clip-path="url(#terminal-652630193-line-33)">
+</text><text class="terminal-652630193-r2" x="0" y="849.6" textLength="463.6" clip-path="url(#terminal-652630193-line-34)">|&#160;bz2_bin&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-652630193-r2" x="1342" y="849.6" textLength="12.2" clip-path="url(#terminal-652630193-line-34)">
+</text><text class="terminal-652630193-r2" x="0" y="874" textLength="451.4" clip-path="url(#terminal-652630193-line-35)">|&#160;xz_bin&#160;|&#160;flag&#160;|&#160;miss&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-652630193-r2" x="1342" y="874" textLength="12.2" clip-path="url(#terminal-652630193-line-35)">
+</text><text class="terminal-652630193-r2" x="0" y="898.4" textLength="512.4" clip-path="url(#terminal-652630193-line-36)">|&#160;joblib_array&#160;|&#160;flag&#160;|&#160;n/a&#160;|&#160;miss&#160;|&#160;n/a&#160;|</text><text class="terminal-652630193-r2" x="1342" y="898.4" textLength="12.2" clip-path="url(#terminal-652630193-line-36)">
+</text><text class="terminal-652630193-r3" x="0" y="922.8" textLength="158.6" clip-path="url(#terminal-652630193-line-37)">[exit&#160;code&#160;0]</text><text class="terminal-652630193-r2" x="1342" y="922.8" textLength="12.2" clip-path="url(#terminal-652630193-line-37)">
+</text><text class="terminal-652630193-r2" x="1342" y="947.2" textLength="12.2" clip-path="url(#terminal-652630193-line-38)">
 </text>
     </g>
     </g>

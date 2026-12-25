@@ -7,9 +7,9 @@
 # `[model]` pulls Bartizan's model-format parsers. Muniment is deliberately not installed:
 # the Space demos the part and assembly layers, and an SBOM generator is not a good
 # interactive demo.
-gradio>=5.0,<6.0
+gradio>=6.34,<7
 PyYAML>=6.0
 
-hornwork-core==0.4.0
-bartizan[model]==0.4.0
-keepward==0.4.0
+hornwork-core==0.5.0
+bartizan[model]==0.5.0
+keepward==0.5.0

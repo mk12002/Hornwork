@@ -65,7 +65,7 @@ at all. Supported: `.pkl` `.bin` `.pt` `.pth` `.ckpt` `.safetensors` `.onnx` `.h
 including gzip/zlib-compressed and zip-nested variants.
 """
 
-with gr.Blocks(title="Hornwork — AI agent supply-chain security", theme=gr.themes.Soft()) as demo:
+with gr.Blocks(title="Hornwork — AI agent supply-chain security") as demo:
     gr.Markdown(INTRO)
 
     with gr.Tabs():
@@ -150,4 +150,4 @@ with gr.Blocks(title="Hornwork — AI agent supply-chain security", theme=gr.the
     )
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(theme=gr.themes.Soft())

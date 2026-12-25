@@ -25,6 +25,7 @@ from hornwork_core.clients import (
     looks_like_mcp_config,
 )
 from hornwork_core.limits import DEFAULT_LIMITS, Limits
+from hornwork_core.servercode import looks_like_server
 
 FileKind = Literal["context", "skill", "skill_file", "mcp_config", "agent_settings"]
 Scope = Literal["user", "project"]
@@ -66,6 +67,8 @@ class ContextInventory:
     # (display path, link target) for symlinks inside a skill escaping its root.
     escaping_links: list[tuple[str, str]] = field(default_factory=list)
     truncated: bool = False
+    # Python files that define MCP tools, found without a client config pointing at them.
+    server_files: list[Path] = field(default_factory=list)
 
     def by_kind(self, *kinds: FileKind) -> list[ContextFile]:
         return [f for f in self.files if f.kind in kinds]
@@ -142,6 +145,8 @@ def build_inventory(
     lim = limits or DEFAULT_LIMITS
     inv = ContextInventory(target=str(target))
     if target.is_file():
+        if target.suffix.lower() == ".py" and looks_like_server(target):
+            inv.server_files.append(target)
         kind = _classify_single(target)
         if kind is not None:
             root = display_root or target.parent
@@ -180,6 +185,7 @@ def build_inventory(
     except OSError:  # pragma: no cover - platform oddities reading links
         pass
 
+    inv.server_files = [p for p in files if p.suffix.lower() == ".py" and looks_like_server(p)]
     for path in files:
         rel = path.relative_to(target)
         owner = _owning_skill(path, inv.skill_roots)

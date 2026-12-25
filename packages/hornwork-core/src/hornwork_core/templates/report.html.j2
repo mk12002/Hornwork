@@ -3,44 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bartizan report — {{ result.target }}</title>
+<title>{{ result.tool|title }} report — {{ result.target }}</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem;
-         background: #0d1117; color: #e6edf3; }
-  h1 { margin: 0 0 .25rem; font-size: 1.4rem; }
-  .meta { color: #8b949e; font-size: .9rem; margin-bottom: 1.5rem; }
-  .sev { display: inline-block; padding: .1rem .5rem; border-radius: 4px;
-         font-size: .75rem; font-weight: 700; text-transform: uppercase; }
-  .critical { background:#8e1519; color:#fff; }
-  .high { background:#a5541b; color:#fff; }
-  .medium { background:#9e7c0b; color:#000; }
-  .low { background:#1f6feb; color:#fff; }
-  .info { background:#30363d; color:#c9d1d9; }
-  details { background:#161b22; border:1px solid #30363d; border-radius:6px;
-            margin-bottom:.6rem; padding:.6rem .9rem; }
-  summary { cursor:pointer; font-weight:600; }
-  .cat { color:#8b949e; font-family: ui-monospace, monospace; margin-right:.5rem; }
-  dl { display:grid; grid-template-columns: max-content 1fr; gap:.2rem .8rem; margin:.6rem 0 0; }
-  dt { color:#8b949e; }
-  code { font-family: ui-monospace, monospace; background:#0d1117; padding:.05rem .3rem;
-         border-radius:4px; word-break: break-all; }
-  .clean { color:#3fb950; font-weight:600; }
-  .ai-summary { border:1px solid #8957e5; background:#1d1030; border-radius:6px;
-                padding:.7rem .9rem; margin-bottom:1rem; color:#d2c4f5; }
-  .ai-tag { background:#8957e5; color:#fff; font-size:.65rem; padding:.05rem .4rem;
+  :root { color-scheme: light dark; --bg:#f6f8fa; --panel:#ffffff; --code:#eef1f4; --text:#1f2328;
+          --muted:#57606a; --border:#d0d7de; --clean:#1a6e33; --warn:#7a4a00; --ai:#6236b0;
+          --ai-bg:#f4effc; --focus:#0a58ca; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --panel:#161b22; --code:#0d1117; --text:#e6edf3; --muted:#9aa4af;
+            --border:#3d444d; --clean:#56d364; --warn:#e3b341; --ai:#d2c4f5; --ai-bg:#1d1030;
+            --focus:#79b8ff; }
+  }
+  @media print {
+    :root { color-scheme: light; --bg:#ffffff; --panel:#ffffff; --code:#f4f4f4; --text:#000000;
+            --muted:#444444; --border:#bbbbbb; --clean:#1a6e33; --warn:#6b4200; --ai:#4b2a8a;
+            --ai-bg:#ffffff; --focus:#000000; }
+    body { padding:0; font-size:10.5pt; }
+    .finding { break-inside: avoid; }
+    .sev, .ai-tag { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+  body { font-family: system-ui, sans-serif; margin:0 auto; max-width:64rem; padding:2rem 1.25rem;
+         background:var(--bg); color:var(--text); line-height:1.5; overflow-wrap:anywhere; }
+  h1 { margin:0 0 .25rem; font-size:1.4rem; }
+  h2 { font-size:1rem; margin:0; font-weight:600; }
+  .meta { color:var(--muted); font-size:.9rem; margin-bottom:1.5rem; }
+  .sev { display:inline-block; padding:.1rem .5rem; border-radius:4px;
+         font-size:.75rem; font-weight:700; text-transform:uppercase; }
+  .critical { background:#8e1519; color:#ffffff; }
+  .high { background:#9a4a12; color:#ffffff; }
+  .medium { background:#e3b341; color:#1f2328; }
+  .low { background:#1b5fc7; color:#ffffff; }
+  .info { background:#57606a; color:#ffffff; }
+  .finding { background:var(--panel); border:1px solid var(--border); border-radius:6px;
+             margin-bottom:.6rem; padding:.6rem .9rem; }
+  .cat { color:var(--muted); font-family:ui-monospace, monospace; margin-right:.5rem; }
+  dl { display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:.2rem .8rem;
+       margin:.6rem 0 0; }
+  dt { color:var(--muted); }
+  dd { margin:0; }
+  code { font-family:ui-monospace, monospace; background:var(--code); padding:.05rem .3rem;
+         border-radius:4px; }
+  .clean { color:var(--clean); font-weight:600; }
+  .warn { color:var(--warn); font-weight:600; border-left:4px solid var(--warn); padding-left:.7rem; }
+  .ai-summary { border:1px solid var(--ai); background:var(--ai-bg); border-radius:6px;
+                padding:.7rem .9rem; margin-bottom:1rem; color:var(--ai); }
+  .ai-tag { background:#6236b0; color:#ffffff; font-size:.65rem; padding:.05rem .4rem;
             border-radius:4px; text-transform:uppercase; }
-  .ai-note { color:#d2c4f5; }
+  .ai-note { color:var(--ai); }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  @media (max-width: 600px) { dl { grid-template-columns:minmax(0, 1fr); } dt { margin-top:.35rem; } }
 </style>
 </head>
 <body>
-  <h1>Bartizan — {{ result.target_type }} scan</h1>
+<header>
+  <h1>{{ result.tool|title }} — {{ result.target_type }} scan</h1>
   <div class="meta">
     <code>{{ result.target }}</code><br>
-    worst severity: <span class="sev {{ worst }}">{{ worst }}</span>
-    · {{ findings|length }} finding(s)
-    · scanned {{ result.scanned_at }} · {{ result.tool }} {{ result.tool_version }}
+    {% if findings %}worst severity: <span class="sev {{ worst }}">{{ worst }}</span> ·{% endif %}
+    {{ findings|length }} finding(s)
+    {% if result.score is not none %}· score {{ result.score }}/100{% endif %}
+    · scanned {{ result.scanned_at.strftime('%Y-%m-%d %H:%M UTC') }}
+    · {{ result.tool }} {{ result.tool_version }}
   </div>
+</header>
+<main>
+  {% if result.coverage != 'complete' %}
+    <p class="warn">{{ result.coverage_note() }}</p>
+  {% endif %}
 
   {% if result.ai_summary %}
     <div class="ai-summary">
@@ -50,18 +78,21 @@
   {% endif %}
 
   {% if not findings %}
+    {% if result.coverage == 'complete' %}
     <p class="clean">No findings. Target scanned clean.</p>
+    {% endif %}
   {% else %}
     {% for f in findings %}
-    <details>
-      <summary>
+    <article class="finding">
+      <h2>
         <span class="sev {{ f.severity.value }}">{{ f.severity.value }}</span>
         <span class="cat">{{ f.category }}</span>{{ f.title }}
         {% if f.source == 'ai' %}<span class="ai-tag">AI</span>{% endif %}
-      </summary>
+      </h2>
       <dl>
         <dt>Evidence</dt><dd><code>{{ f.evidence }}</code></dd>
         {% if f.ai_assessment %}<dt>AI</dt><dd class="ai-note">{{ f.ai_assessment }}</dd>{% endif %}
+        {% if f.location.file and f.location.file != f.location.path %}<dt>File</dt><dd>{{ f.location.file }}</dd>{% endif %}
         <dt>Location</dt><dd>{{ f.location.path or '-' }}{% if f.location.detail %} · {{ f.location.detail }}{% endif %}</dd>
         <dt>Why</dt><dd>{{ f.rationale }}</dd>
         <dt>Fix</dt><dd>{{ f.remediation }}</dd>
@@ -69,8 +100,9 @@
         {% if f.references %}<dt>Refs</dt><dd>{{ f.references|join(', ') }}</dd>{% endif %}
         <dt>Rule id</dt><dd><code>{{ f.id }}</code></dd>
       </dl>
-    </details>
+    </article>
     {% endfor %}
   {% endif %}
+</main>
 </body>
 </html>

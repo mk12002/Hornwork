@@ -9,7 +9,8 @@ Servers are recorded as references, which trips A9 (unscanned parts) and feeds
 ``--scan-parts``. For well-known servers the :mod:`keepward.catalog` adds an
 *inferred* aggregate tool with the capabilities that server is known to grant, so
 toxic combinations (A2) and missing gates (A3) surface from the config alone —
-without starting or connecting to anything.
+without starting or connecting to anything. When a server's Python code is on this
+machine, its real tools replace that guess: :mod:`keepward.servercode` reads the code.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from hornwork_core.clients import looks_like_mcp_config, parse_mcp_servers
 
 from keepward.catalog import inferred_tool
 from keepward.importers.base import ImportError_, register
+from keepward.servercode import tools_from_code
 from keepward.spec.model import AgentSpec, DataSource
 
 
@@ -42,7 +44,9 @@ def load(path: Path, data: Any) -> AgentSpec:
     for entry in entries:
         launch = entry.command_line()
         refs.append(f"{entry.name}: {launch}".strip() if launch else entry.name)
-        tool = inferred_tool(entry)
+        from_code = tools_from_code(entry)
+        tools += from_code
+        tool = None if from_code else inferred_tool(entry)
         if tool is not None:
             tools.append(tool)
             for scope in tool.scopes:

@@ -197,7 +197,8 @@ sourced (cite the framework), never overclaim compliance.
 
 ## 7. Reports & output
 
-- **CycloneDX 1.5 JSON** (`bom/cyclonedx.py`) — primary machine format (interoperable ML-BOM).
+- **CycloneDX 1.6 JSON**, or 1.7 with `--cyclonedx 1.7` (`bom/cyclonedx.py`) — primary machine format (interoperable ML-BOM).
+  1.7 is the current version. 1.5 is the first with machine-learning components and the one most tools read.
 - **SPDX 2.3 JSON** (`bom/spdx.py`, `--format spdx`) — for pipelines standardized on SPDX; sanitized
   `SPDXRef-*` ids, packages, and `DESCRIBES` relationships.
 - **VEX** (`bom/vex.py`, `--format vex`) — a CycloneDX VEX document seeded from the B4 findings: each

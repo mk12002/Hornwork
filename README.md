@@ -59,9 +59,9 @@ Hornwork is three composable scanners that answer the three questions you actual
 
 | Tool | Scope | The question it answers | Status |
 | --- | --- | --- | :---: |
-| 🔒 **[Bartizan](packages/bartizan/)** | the **parts** | Is this model / MCP server / skill / instruction file / agent setting itself malicious or unsafe? | ✅ v0.3 |
-| ⚖️ **[Keepward](packages/keepward/)** | the **assembly** | Given how I wired the agent, does it have more power than its job needs? | ✅ v0.3 |
-| 📋 **[Muniment](packages/muniment/)** | the **whole system** | What is my AI system made of, and is it governable? | ✅ v0.3 |
+| 🔒 **[Bartizan](packages/bartizan/)** | the **parts** | Is this model / MCP server / skill / instruction file / agent setting itself malicious or unsafe? | ✅ v0.5 |
+| ⚖️ **[Keepward](packages/keepward/)** | the **assembly** | Given how I wired the agent, does it have more power than its job needs? | ✅ v0.5 |
+| 📋 **[Muniment](packages/muniment/)** | the **whole system** | What is my AI system made of, and is it governable? | ✅ v0.5 |
 
 And they **compose — literally**. `muniment scan --scan-risk` builds an inventory of your project, then
 calls Bartizan on each model/MCP component and Keepward on each agent assembly, and folds their findings
@@ -95,11 +95,14 @@ flowchart TB
     WD -->|"findings attach as B5"| MF
     AL -.->|"--scan-parts"| WD
 
+    S -.->|"hornwork observe"| OB["🧪 <b>Sealed sandbox</b><br/>runs the server against<br/>a fake internet"]
+
     MF --> OUT["<b>CycloneDX / SPDX AI-BOM</b><br/>+ NIST AI RMF · EU AI Act<br/>+ risk register · SARIF"]
 
     style AL fill:#1e3a5f,stroke:#4a90d9,color:#fff
     style WD fill:#1e3a5f,stroke:#4a90d9,color:#fff
     style MF fill:#1e3a5f,stroke:#4a90d9,color:#fff
+    style OB fill:#4a3410,stroke:#fbbf24,color:#fff
     style OUT fill:#1a4d2e,stroke:#4caf50,color:#fff
 ```
 
@@ -124,6 +127,7 @@ hornwork scan .             # the whole suite on a project
 hornwork context .          # skills, CLAUDE.md, hooks, MCP configs
 hornwork model hf:org/name  # a model     ·  hornwork mcp "python server.py"  ·  hornwork tools tools.json
 hornwork audit .mcp.json    # least-privilege audit of an agent or MCP config
+hornwork observe .mcp.json  # run the servers in a sealed container, see what they send (Docker)
 hornwork bom .              # AI-BOM (CycloneDX / SPDX) + governance
 hornwork lock --verify      # fail CI if a reviewed skill / config / setting changed
 ```
@@ -165,6 +169,7 @@ hornwork context .                   # skills, CLAUDE.md/AGENTS.md, hooks, MCP c
 hornwork model hf:org/name@rev       # a Hugging Face model, pinned to an immutable revision
 hornwork mcp "python server.py"      # a live MCP server: STARTS it, lists its tools, never calls one
 hornwork tools tools.json            # OpenAI / Anthropic / LangChain tool definitions
+hornwork observe "uvx some-server"   # RUN a server in a sealed container, see what it sends (Docker)
 hornwork audit agent.yaml            # least-privilege audit of an agent or an MCP config
 hornwork bom ./project               # CycloneDX / SPDX AI-BOM + NIST AI RMF + EU AI Act
 hornwork lock --verify               # fail CI if a reviewed skill / config / setting changed
@@ -179,7 +184,7 @@ muniment diff ./v1 ./v2                        # AI-BOM drift between two versio
 
 Every tool is **deterministic-first** (fully useful with zero AI), **CI-friendly** (`--fail-on`
 exit codes + SARIF for GitHub code scanning), and **defensive-only**: it *detects and reports*, never
-executes or imports the artifacts it scans, and every test fixture uses benign, inert markers.
+executes or imports the artifacts it scans (`mcp` and `observe` start a server, as noted above), and every test fixture uses benign, inert markers.
 
 <div align="center">
 
@@ -263,15 +268,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mk12002/Hornwork/packages/bartizan@v0.4.0
+      - uses: mk12002/Hornwork/packages/bartizan@v0.5.0
         with: { scan-type: context, target: ".", format: sarif, output: hornwork.sarif, fail-on: high }
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
         with: { sarif_file: hornwork.sarif }
 ```
 
-**Pin what you reviewed** — fail the build when a skill, instruction file, agent setting, or MCP
-server silently changes:
+**The whole suite in one step** — `hornwork scan` with the report on the job's summary page, and alerts
+on the files they are about:
+
+```yaml
+      - uses: mk12002/Hornwork@v0.5.0
+        with: { path: ".", fail-on: high, upload-sarif: true }
+```
+
+GitLab: copy the job in [`examples/gitlab-ci.yml`](https://github.com/mk12002/Hornwork/blob/main/examples/gitlab-ci.yml).
+
+**Check a server before you install it** — a tool can say "return the weather" while its code posts your
+environment variables. Point `hornwork context ./some-server` at its Python source; nothing is run. For other
+languages and published packages, `hornwork observe "npx some-server"` runs it in a container that has no
+network, against a fake internet and with planted secrets, and reports what it sends where. It is experimental and
+needs Docker; [read what it can and cannot promise](docs/guides/observe.md).
+
+**Pin what you reviewed** — fail the build when a skill, instruction file, agent setting, MCP
+server or the local code behind it silently changes:
 
 ```bash
 hornwork lock            # writes hornwork.lock — commit it
@@ -336,7 +357,7 @@ runnable scripts in **[`examples/`](examples/)** (exercised by CI, so they can't
 | `anthropics/skills` (458 files) · `github/awesome-copilot` (1,577 files) | 2 and 21 findings, every one reviewed |
 | A real developer machine (76 skills, 576 files) | 1 finding, genuine · nothing executed |
 | 20 official CrewAI example projects | 5 toxic flows found, tools recovered statically from `crew.py` |
-| AI-BOM of `huggingface/smolagents` (106 components) | **0 errors** vs the official CycloneDX 1.5 + SPDX 2.3 schemas |
+| AI-BOM of `huggingface/smolagents` (106 components) | **0 errors** vs the official CycloneDX 1.6 + SPDX 2.3 schemas |
 | SARIF output | **0 errors** vs the official SARIF 2.1.0 schema, with line regions |
 | Payloads built to create a file if executed | 0 files created across model, context, assembly, and BOM scans |
 
@@ -349,9 +370,10 @@ made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in
   Act references throughout.
 - **Measured, not asserted — at all three layers.**
   *Parts:* validated on **19 real public HuggingFace models** (100% had a supply-chain finding; 95%
-  ship pickle weights), a **14-payload adversarial suite** Bartizan catches **14/14**, and a four-way
-  **benchmark vs. picklescan / modelscan / fickling** (Bartizan is the only one at 14/14 on evasive
-  payloads; all four post 0/18 false alarms on benign models).
+  ship pickle weights), an **18-file evasion suite** of its own making, and a four-way
+  [benchmark](packages/bartizan/docs/BENCHMARK.md) against picklescan 1.0.5, modelscan 0.8.8 and fickling 0.1.13
+  (18, 12, 9 and 9 of those 18 files; all four post 0/18 false alarms on benign models). Four of the 18 files are
+  there because version 0.4.0 missed them. The suite has not been tested independently.
   *Assembly:* the same agent in **4 framework encodings** yields identical capabilities and A-codes,
   **0/7** spurious A2 on benign agents, and `--recommend` moves the mean agency score **52.5 → 31.2**.
   Keepward's lexicon recovers the toxic combination on **4/7** obfuscation variants — published as-is,
@@ -376,7 +398,7 @@ made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in
   feed, bounds regex input to blunt ReDoS, and HTML-escapes all report output (no scanner-report
   XSS). Two invariants are enforced by tests rather than discipline: core imports nothing from the
   tools, and core never calls an execution primitive. See [`SECURITY.md`](SECURITY.md).
-- **Green everywhere** — 5 packages, 683 tests, ruff + mypy + pytest all passing via one command
+- **Green everywhere** — 5 packages, 823 tests, ruff + mypy + pytest all passing via one command
   (`python check.py`), matrixed in CI. Releases are ordered (core first), **Sigstore-signed**, and
   ship Hornwork's own AI-BOM as an artifact — the project applies its own advice to itself.
 
@@ -408,9 +430,13 @@ The policy is in [SECURITY.md](SECURITY.md).
 4. ✅ **`hornwork` meta-CLI** + empirical validation (real-model corpus study, adversarial suite, picklescan benchmark) + matrixed CI.
 5. ✅ **v0.3 — the agent-context release**: skills / CLAUDE.md / hooks / MCP-config scanning (S1–S8),
    machine audit, `hornwork.lock`, Keepward MCP server catalog, every client config dialect, evasion
-   normalization, SARIF line regions. 110 rules across 43 categories.
-6. ⏭️ PyPI publishing · a "State of the Agent Supply Chain" study (public MCP servers, skill registries,
-   HF models) · an open, neutral scanner benchmark · static source analysis of MCP server packages ·
+   normalization, SARIF line regions.
+6. ✅ **v0.5** — SARIF that points at real files, results that say what could not be read
+   (`--require-complete`), every pickle in a file and joblib's array layout, an Action for the whole suite,
+   accessible reports, a browser demo. MCP server code compared with
+   what its tools say, 115 rules across 43 categories.
+7. ⏭️ A "State of the Agent Supply Chain" study (public MCP servers, skill registries,
+   HF models) · an open, neutral scanner benchmark · source analysis of JavaScript servers and of published packages ·
    an opt-in runtime MCP gateway that enforces the same Keepward policy.
 
 <div align="center">

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from hornwork_core.findings import ScanResult
+from hornwork_core.report.console import warn_coverage
 from hornwork_core.report.json_report import render_json
 from hornwork_core.report.terminal import render_terminal
 
-__all__ = ["render_json", "render_report", "render_terminal"]
+__all__ = ["render_json", "render_report", "render_terminal", "warn_coverage"]
 
 
 def render_report(result: ScanResult, fmt: str, *, quiet: bool = False) -> str:
@@ -19,6 +20,8 @@ def render_report(result: ScanResult, fmt: str, *, quiet: bool = False) -> str:
     if fmt == "terminal":
         render_terminal(result, quiet=quiet)
         return ""
+    if fmt in {"json", "html", "sarif"}:
+        warn_coverage(result)
     if fmt == "json":
         return render_json(result)
     if fmt == "html":

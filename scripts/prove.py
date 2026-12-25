@@ -62,7 +62,7 @@ REPOS = {
 }
 SCHEMAS = {
     "sarif-2.1.0": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
-    "bom-1.5": "https://raw.githubusercontent.com/CycloneDX/specification/master/schema/bom-1.5.schema.json",
+    "bom-1.6": "https://raw.githubusercontent.com/CycloneDX/specification/master/schema/bom-1.6.schema.json",
     "spdx-cdx": "https://raw.githubusercontent.com/CycloneDX/specification/master/schema/spdx.schema.json",
     "jsf-0.82": "https://raw.githubusercontent.com/CycloneDX/specification/master/schema/jsf-0.82.schema.json",
     "spdx-2.3": "https://raw.githubusercontent.com/spdx/spdx-spec/v2.3/schemas/spdx-schema.json",
@@ -305,7 +305,7 @@ def p04_evasion_benchmark(p: Proof) -> None:
     p.screenshot = shot(p.id, p.title, [r])
     m = re.findall(r"- (\w+) flagged code execution: \*\*(\d+)/(\d+)\*\*", r.out)
     p.evidence = [", ".join(f"{n} {a}/{b}" for n, a, b in m)]
-    p.status = "PASS" if any(n.lower() == "bartizan" and a == b == "14" for n, a, b in m) else "FAIL"
+    p.status = "PASS" if any(n.lower() == "bartizan" and a == b == "18" for n, a, b in m) else "FAIL"
 
 
 def p05_corpus_study(p: Proof) -> None:
@@ -520,22 +520,22 @@ def p14_real_ai_bom(p: Proof) -> None:
         (base + "spdx.schema.json", Resource.from_contents(fetch_schema("spdx-cdx"))),
         (base + "jsf-0.82.schema.json", Resource.from_contents(fetch_schema("jsf-0.82"))),
     ])
-    cdx_errors = list(jsonschema.Draft7Validator(fetch_schema("bom-1.5"),
+    cdx_errors = list(jsonschema.Draft7Validator(fetch_schema("bom-1.6"),
                                                  registry=registry).iter_errors(cdx))
     spdx_errors = list(jsonschema.Draft7Validator(fetch_schema("spdx-2.3")).iter_errors(spdx))
     types = Counter(c.get("type") for c in cdx.get("components", []))
     models = sorted(c["name"] for c in cdx.get("components", [])
                     if c.get("type") == "machine-learning-model")
     r = run(f"muniment scan {rel(root)} --offline --scan-risk --govern -q")
-    v = Run("validate against the official CycloneDX 1.5 and SPDX 2.3 JSON schemas", 0,
-            f"CycloneDX 1.5: {len(cdx_errors)} schema errors ({len(cdx.get('components', []))} "
+    v = Run("validate against the official CycloneDX 1.6 and SPDX 2.3 JSON schemas", 0,
+            f"CycloneDX 1.6: {len(cdx_errors)} schema errors ({len(cdx.get('components', []))} "
             f"components: {dict(types)})\nSPDX 2.3:      {len(spdx_errors)} schema errors "
             f"({len(spdx.get('packages', []))} packages)\nmodels found: {', '.join(models)}")
     p.screenshot = shot(p.id, p.title, [r, v], max_lines=30)
     p.evidence = [f"huggingface/smolagents @ {REPOS['smolagents'][1][:7]}: "
                   f"{len(cdx.get('components', []))} components {dict(types)}",
                   f"models: {', '.join(models)}",
-                  f"CycloneDX 1.5 schema errors: {len(cdx_errors)}; SPDX 2.3: {len(spdx_errors)}"]
+                  f"CycloneDX 1.6 schema errors: {len(cdx_errors)}; SPDX 2.3: {len(spdx_errors)}"]
     p.status = "PASS" if not cdx_errors and not spdx_errors and models else "FAIL"
 
 
@@ -614,7 +614,7 @@ PROOFS: list[tuple[str, str, str, Callable[[Proof], None], bool]] = [
     ("P01", "One-word install", "`pip install hornwork` gives all four commands with every capability", p01_install, True),
     ("P02", "Real malicious models", "Bartizan catches real, known-malicious Hugging Face models and passes a benign one", p02_real_malicious_models, True),
     ("P03", "vs. other scanners on real malware", "Head-to-head with picklescan / modelscan / fickling on the real malicious files", p03_competitors_on_real_malware, True),
-    ("P04", "Evasion benchmark", "Bartizan catches 14/14 evasive payloads; competitors miss some", p04_evasion_benchmark, False),
+    ("P04", "Evasion benchmark", "Bartizan catches 18/18 of its own evasive test files; other scanners miss some", p04_evasion_benchmark, False),
     ("P05", "19 real public models", "Corpus study over real Hugging Face models", p05_corpus_study, False),
     ("P06", "Live MCP servers", "Real MCP servers scanned over the stdio protocol", p06_live_mcp, False),
     ("P07", "Published tool-poisoning attack", "The disclosed MCP 'add' tool-poisoning PoC is flagged", p07_disclosed_tool_poisoning, False),
@@ -624,7 +624,7 @@ PROOFS: list[tuple[str, str, str, Callable[[Proof], None], bool]] = [
     ("P11", "Lockfile drift", "`bartizan lock --verify` fails on a silent change", p11_lockfile, False),
     ("P12", "Toxic flow from a config", "GitHub + fetch MCP servers = injectable exfil flow, no connection", p12_keepward_toxic_flow, False),
     ("P13", "Real CrewAI projects", "Keepward audits every agent in crewAI-examples, tools from crew.py", p13_real_crewai, True),
-    ("P14", "Real AI-BOM, schema-valid", "AI-BOM of huggingface/smolagents validates against CycloneDX 1.5 + SPDX 2.3", p14_real_ai_bom, True),
+    ("P14", "Real AI-BOM, schema-valid", "AI-BOM of huggingface/smolagents validates against CycloneDX 1.6 + SPDX 2.3", p14_real_ai_bom, True),
     ("P15", "Live vulnerability lookup", "Live OSV.dev query finds real advisories for pinned deps", p15_live_osv, True),
     ("P16", "SARIF is valid", "SARIF validates against the official 2.1.0 schema, with line regions", p16_sarif_schema, True),
     ("P17", "Never executes what it scans", "Payloads that would create files if run create none", p17_never_executes, False),

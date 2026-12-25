@@ -40,10 +40,12 @@ jobs:
       security-events: write # required to upload SARIF
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Scan the poisoned fixture
         id: scan
-        uses: ./packages/bartizan # this repo's action; use `mk12002/Hornwork/packages/bartizan@v0.4.0` elsewhere
+        uses: ./packages/bartizan # this repo's action; use `mk12002/Hornwork/packages/bartizan@v0.5.0` elsewhere
         continue-on-error: true # findings are expected here — the assertion below is the real check
         with:
           scan-type: model
@@ -99,6 +101,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Point `target` at your own model or MCP server. A finding at or above `fail-on`
       # exits non-zero and fails the job — no extra wiring needed.
@@ -125,6 +129,8 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build the inert context fixtures
         run: python packages/bartizan/fixtures/context/build_fixtures.py "$RUNNER_TEMP/ctx"
@@ -169,6 +175,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Scan the repository (must be clean at HIGH)
         uses: ./packages/bartizan
         with:

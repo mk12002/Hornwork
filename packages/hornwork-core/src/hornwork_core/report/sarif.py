@@ -10,9 +10,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from urllib.parse import quote
 
 from hornwork_core import __version__
 from hornwork_core.findings import Finding, ScanResult, finding_key
+from hornwork_core.report.files import file_of
 from hornwork_core.severity import Severity
 from hornwork_core.taxonomy import category_info, is_known
 
@@ -63,7 +65,8 @@ def _rule_descriptor(category: str, findings: list[Finding]) -> dict:
         "help": {"text": f"{sample.rationale}\n\nRemediation: {sample.remediation}"},
         "defaultConfiguration": {"level": _SARIF_LEVEL[worst]},
         "properties": {
-            "tags": ["security", "ai-supply-chain", *refs],
+            # SARIF requires unique tags, and a rule may cite the same framework twice.
+            "tags": list(dict.fromkeys(["security", "ai-supply-chain", *refs])),
             "security-severity": _SECURITY_SEVERITY[worst],
             "precision": _precision(sample.confidence),
         },
@@ -86,23 +89,31 @@ def _fingerprint(f: Finding) -> str:
     return hashlib.sha256(basis.encode("utf-8")).hexdigest()
 
 
-def _physical_location(f: Finding) -> dict:
-    loc: dict = {"artifactLocation": {"uri": f.location.path or f.location.target}}
+def _uri(path: str) -> str:
+    """Percent-encode a path. A raw ``name:part`` would read as a URI scheme, which code
+    scanning rejects along with the whole file."""
+    return quote(path.replace("\\", "/"), safe="/~")
+
+
+def _physical_location(f: Finding, file: str | None) -> dict:
+    uri = _uri(file or f.location.path or f.location.target)
+    loc: dict = {"artifactLocation": {"uri": uri}}
     m = _LINE_DETAIL.match(f.location.detail or "")
     if m and int(m.group(1)) >= 1:
         loc["region"] = {"startLine": int(m.group(1))}
     return loc
 
 
-def _result(f: Finding) -> dict:
+def _result(f: Finding, file: str | None) -> dict:
+    name = f.location.path if file and f.location.path else f.location.detail
     return {
         "ruleId": f.category,
         "level": _SARIF_LEVEL[f.severity],
         "message": {"text": f"{f.title}: {f.evidence}"},
         "locations": [
             {
-                "physicalLocation": _physical_location(f),
-                "logicalLocations": [{"name": f.location.detail or f.id}],
+                "physicalLocation": _physical_location(f, file),
+                "logicalLocations": [{"name": name or f.id}],
             }
         ],
         "partialFingerprints": {"hornwork/v1": _fingerprint(f)},
@@ -126,7 +137,12 @@ def render_sarif(result: ScanResult) -> str:
         by_category.setdefault(f.category, []).append(f)
 
     rules = [_rule_descriptor(cat, fs) for cat, fs in sorted(by_category.items())]
-    results = [_result(f) for f in result.sorted_findings()]
+    located = [(f, file_of(result, f)) for f in result.sorted_findings()]
+    # An inventory also has findings about the project as a whole, such as a governance
+    # gap. Code scanning only takes alerts on files, so those become run notifications.
+    whole = result.target_type == "system"
+    project_wide = [f for f, file in located if whole and file is None]
+    results = [_result(f, file) for f, file in located if file is not None or not whole]
 
     driver_name = (result.tool or "hornwork").title()
     run: dict = {
@@ -140,7 +156,27 @@ def render_sarif(result: ScanResult) -> str:
         },
         "results": results,
     }
-    props: dict = {"targetType": result.target_type, "tool": result.tool}
+    notifications = [
+        {
+            "level": _SARIF_LEVEL[f.severity],
+            "message": {"text": f"{f.title}: {f.evidence}"},
+            "descriptor": {"id": f.id},
+        }
+        for f in project_wide
+    ]
+    if result.coverage != "complete":
+        notifications.append(
+            {"level": "warning", "message": {"text": result.coverage_note()}}
+        )
+    if notifications:
+        run["invocations"] = [
+            {"executionSuccessful": True, "toolExecutionNotifications": notifications}
+        ]
+    props: dict = {
+        "targetType": result.target_type,
+        "tool": result.tool,
+        "coverage": result.coverage,
+    }
     if result.ai_summary:
         props["aiSummary"] = result.ai_summary
     if result.suppressed:

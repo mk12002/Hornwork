@@ -59,6 +59,10 @@ $ keepward audit devops-agent.yaml --recommend
 Plus a transparent **agency score (0–100)** in the header — a documented weighted sum over capability
 breadth, ungated high-impact tools, exfil paths, and missing limits. *Not* a black box.
 
+A tool whose purpose Keepward cannot tell from its name and description adds nothing to the score. The report
+names those tools and marks the result as partial, so a low score never quietly means "not understood". Give
+the tool a description, or list its `capabilities` in the manifest.
+
 ## Importers — bring your own framework
 
 Keepward normalizes many agent shapes into one `AgentSpec` IR, so the analysis engine never has to know

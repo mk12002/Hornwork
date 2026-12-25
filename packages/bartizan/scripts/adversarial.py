@@ -11,7 +11,10 @@ obfuscation that trips naive string-grep scanners:
 - **gzip/zlib-compressed** pickles wearing a ``.bin`` model extension,
 - a **base64-nested** payload (staged one level deep),
 - an object-dtype **.npy** hiding a pickle,
-- a **torch-style zip** (pickle as an inner archive member).
+- a **torch-style zip** (pickle as an inner archive member),
+- the **old PyTorch layout** (several pickles in a row, the model in the fourth),
+- **bz2/xz** compression, which joblib also writes,
+- a **joblib array** first and the call after its raw numbers.
 
 Nothing is ever unpickled. Used by ``tests/test_adversarial.py`` and the picklescan
 benchmark (``scripts/benchmark.py``).
@@ -20,7 +23,9 @@ benchmark (``scripts/benchmark.py``).
 from __future__ import annotations
 
 import base64
+import bz2
 import gzip
+import lzma
 import pickle
 import struct
 import zipfile
@@ -106,7 +111,40 @@ def build_adversarial_corpus(dest: Path) -> list[tuple[str, Path]]:
     #    extension-based classifier (the picklescan CVE-2025-10155 bypass class).
     write("disguised_safetensors", "model.safetensors", raw)
 
+    # 8. The PyTorch layout from before the zip format: marker, version, system details,
+    #    then the model, the storage keys, and raw numbers. A scanner that stops at the
+    #    first STOP opcode sees only the marker.
+    write("torch_legacy", "legacy_model.pt", torch_legacy(raw))
+
+    # 9. The other compression formats joblib writes.
+    write("bz2_bin", "bz2_model.bin", bz2.compress(raw))
+    write("xz_bin", "xz_model.bin", lzma.compress(raw))
+
+    # 10. joblib writes the numbers of an array into the middle of the pickle. A scanner
+    #     that does not know the layout stops there and never sees what follows.
+    write("joblib_array", "model.joblib", joblib_array(raw[2:-1]))
+
     return out
+
+
+def joblib_array(after: bytes, *, size: int = 512, filler: bytes = b"") -> bytes:
+    """A list of one joblib array of bytes, and then whatever the opcodes ``after`` build."""
+    wrapper = (
+        b"cjoblib.numpy_pickle\nNumpyArrayWrapper\n)\x81}("
+        b"X\x05\x00\x00\x00shape" + b"J" + struct.pack("<i", size) + b"\x85"
+        b"X\x05\x00\x00\x00dtypecnumpy\ndtype\n(X\x02\x00\x00\x00u1I0\nI1\ntR"
+        b"X\x1b\x00\x00\x00numpy_array_alignment_bytesK\x10ub"
+    )
+    numbers = (filler + bytes(range(255, -1, -1)) * (size // 256 + 1))[:size]
+    return b"\x80\x04](" + wrapper + b"\x03\xff\xff\xff" + numbers + after + b"e."
+
+
+def torch_legacy(model: bytes) -> bytes:
+    """``model`` wrapped the way ``torch.save`` did before PyTorch 1.6."""
+    system = {"protocol_version": 1001, "little_endian": True, "type_sizes": {"int": 4}}
+    parts = [pickle.dumps(part, protocol=2) for part in (0x1950A86A20F9469CFC6C, 1001, system)]
+    keys = pickle.dumps(["94000"], protocol=2)
+    return b"".join([*parts, model, keys, struct.pack("<q", 640), bytes(range(256)) * 10])
 
 
 if __name__ == "__main__":

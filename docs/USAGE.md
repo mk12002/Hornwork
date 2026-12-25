@@ -42,7 +42,7 @@ pip install -r requirements.txt
 Verify:
 
 ```bash
-hornwork version        # hornwork 0.4.0 (bartizan 0.4.0, keepward 0.4.0, muniment 0.4.0)
+hornwork version        # hornwork 0.5.0 (bartizan 0.5.0, keepward 0.5.0, muniment 0.5.0)
 ```
 
 > **Renamed in 0.4.0.** The suite was called Bulwark: `pip install hornwork` replaces `bulwarkai`, the
@@ -67,13 +67,14 @@ hornwork scan ./my-ai-project    # the whole suite on a project: inventory + ris
 hornwork context .               # are the skills / CLAUDE.md / hooks / MCP configs safe?
 hornwork model hf:org/name       # is this model safe?
 hornwork audit .mcp.json         # does this agent have too much power?
+hornwork observe .mcp.json       # what do these MCP servers really send, and where? (runs them, in Docker)
 hornwork bom ./project           # what is my system made of, and is it governable?
 hornwork lock --verify           # has anything I reviewed silently changed?
 ```
 
 Every tool is **deterministic-first** (fully useful with zero AI), **defensive-only** (it detects and
 reports — it never imports or executes what it scans, except that live MCP inspection has to start a
-stdio server, §4.2), and **CI-friendly** (`--fail-on` exit codes +
+stdio server, §4.2, and `hornwork observe` runs one in a sealed container, §3.1), and **CI-friendly** (`--fail-on` exit codes +
 SARIF).
 
 ---
@@ -92,6 +93,7 @@ Short verbs for everyday tasks — each is the tool's own command, so every flag
 | `hornwork audit FILE` | `keepward audit FILE` |
 | `hornwork bom PROJECT` | `muniment scan PROJECT` |
 | `hornwork scan [PROJECT]` | the machine audit, or `muniment scan --scan-risk --govern` |
+| `hornwork observe TARGET` | the sandbox, only in the suite (§3.1) |
 | `hornwork hook KIND FILES…` | the pre-commit entry point (any number of files) |
 
 The full tools are mounted too (`hornwork bartizan …`, `hornwork keepward …`, `hornwork muniment …`).
@@ -104,7 +106,7 @@ hornwork version
 ```
 
 `hornwork scan` options: `--format terminal|cyclonedx|spdx|json|html|sarif|md`, `--fail-on SEV`,
-`--offline`, `--ai`, `--quiet`.
+`--offline`, `--ai`, `--quiet`, `--require-complete`.
 
 **`hornwork scan` with no project is the machine audit.** It finds every agent client's user-level
 configuration and runs, statically:
@@ -116,6 +118,19 @@ configuration and runs, statically:
   as an attacker-triggerable exfiltration flow without connecting to either.
 
 No MCP server is started and nothing is executed. Supported formats: `terminal|json|html|sarif`.
+
+### 3.1 `hornwork observe`: run a server in a sealed container
+
+```bash
+hornwork observe .mcp.json                              # every server in the config
+hornwork observe "uvx some-server" --env SOME_API_KEY   # a package; the key gets a made-up value
+hornwork observe server.py --allow api.example.com      # any other address is a finding
+```
+
+Experimental, and needs Docker. The server gets no network, no folder, no variable and no secret of your machine. A
+fake internet answers it, each tool is called with marked input, and the report says what was sent where. If the sandbox
+shows any way out, the server is not started. Options, findings and limits:
+[Running a server in a sealed sandbox](https://github.com/mk12002/Hornwork/blob/main/docs/guides/observe.md).
 
 ---
 
@@ -133,7 +148,7 @@ bartizan scan model hf:org/name               # fetch from the HuggingFace Hub (
 bartizan scan model hf:org/name@a1b2c3d       # PIN to an immutable revision (reproducible scan)
 bartizan scan model model.bin --format json --fail-on high
 bartizan scan model ./m --baseline prev.json  # report only findings NEW since prev.json
-bartizan scan model ./m --strict              # allowlist mode: flag imports outside the ML allowlist
+bartizan scan model ./m --strict              # allowlist mode: report every import that is not on the ML allowlist
 ```
 
 **Pin your `hf:` targets.** Without `@revision` a Hub reference resolves against a mutable git
@@ -144,16 +159,21 @@ finding than an unpinned package.
 
 Formats understood: pickle (`.bin`/`.pt`/`.ckpt`/`.pkl`/joblib/dill) · safetensors · GGUF · ONNX ·
 Keras (`.h5`/`.keras`) · numpy (`.npy`/`.npz`) · TensorFlow SavedModel (`.pb`) · Flax msgpack · PMML ·
-gzip/zlib-compressed and base64-nested pickles.
+compressed (gzip, zlib, bz2, xz, lzma) and base64-nested pickles. A file is read to its end, also when it
+holds several pickles in a row, as PyTorch files from before version 1.6 do, or arrays between them, as
+joblib files do.
+
+If part of a file cannot be read, because it is damaged, too large or packed with LZ4, the report says so:
+`M2-scan-incomplete` (HIGH), and `coverage` becomes `partial`.
 
 Finds **M1–M7**: pickle code execution, unsafe deserialization surface, suspicious payload signatures
 (incl. **format/extension spoofing** — a pickle disguised as `.safetensors`, the CVE-2025-10155 bypass
 class), risky format, `trust_remote_code`/custom-op execution, archive smuggling, provenance gaps.
 
 Options: `--format terminal|json|html|sarif`, `--fail-on SEV`, `--baseline PATH`, `--strict`, `--ai`,
-`--quiet`. **`--strict`** enables a Fickling-style **allowlist**: any pickle import from a module
-outside the expected ML set (torch/numpy/collections/…) is surfaced (M3) — catching novel callables a
-denylist has never seen. Off by default to stay noise-free; also settable via `strict_allowlist` in
+`--quiet`. **`--strict`** enables a Fickling-style **allowlist**: every function or class that
+ordinary saved models do not refer to is reported (M3), also from trusted modules: `builtins.print` and
+`numpy.load` are, `torch.FloatStorage` is not. That catches functions a denylist has never heard of. Off by default to stay noise-free; also settable via `strict_allowlist` in
 `bartizan.toml`.
 
 ### 4.2 Scan an MCP server
@@ -167,7 +187,7 @@ bartizan scan mcp https://host/sse            # an SSE/HTTP endpoint
 > ⚠️ **Scanning a stdio server starts it.** The protocol has no way to list a stdio server's tools
 > without running it, so the server's own startup code executes with your privileges. Bartizan never
 > *invokes* a tool — there is no `tools/call` anywhere in the codebase — but it cannot prevent module
-> import. Scan untrusted servers in a container or VM, or prefer the fully static
+> import. For untrusted servers use `hornwork observe` (§3.1) or a VM, or prefer the fully static
 > `bartizan scan toolspec` path (§4.3), which spawns nothing. The CLI prints this warning on the stdio
 > path. Enumeration is bounded by `BARTIZAN_LIMIT_CONNECT_TIMEOUT` (default 20s), so an unresponsive
 > server cannot hang a scan.
@@ -233,7 +253,8 @@ bartizan lock --verify --format sarif         # …as code-scanning alerts
 
 `hornwork.lock` pins the SHA-256 of every skill file, context file, and agent settings file, plus the
 **launch identity** of every MCP server (command, args, URL, transport, and the *names* of env vars and
-headers — never their values, so no secret enters the lockfile; rotating a token is not drift).
+headers — never their values, so no secret enters the lockfile; rotating a token is not drift) and the
+**local code files** that server runs. A package without an exact version is named as not locked.
 Hashes are line-ending independent. `--verify` reports **P7** findings: `P7-lock-changed` (HIGH),
 `P7-lock-added` (MEDIUM), `P7-lock-removed` (LOW); the default gate is `--fail-on medium`. Re-run
 `bartizan lock` after reviewing an intended change.
@@ -251,7 +272,7 @@ category/severity histograms, and top rules with reproducibility metadata.
 ### 4.7 Rules
 
 ```bash
-bartizan rules list                           # all 92 rules
+bartizan rules list                           # all 97 rules
 bartizan rules show M1-shell-exec-callable     # one rule's detail
 bartizan rules stats                           # by target/category/severity
 bartizan rules lint                            # validate packs: schema, categories, AND signal names
@@ -309,6 +330,12 @@ filesystem server rooted at `/` gets a wildcard scope. Agent-definition checks t
 act on in a client app (A4 missing system prompt, A10 runaway guards) are skipped for client configs.
 Unknown servers still raise A9; `--scan-parts` enumerates their real tools.
 
+**A low score can mean "not understood".** Keepward judges a tool by its name, description and scopes. A
+tool called `ledger` with no description tells it nothing and adds nothing to the score. The report names
+such tools and marks the result as partial, and `--require-complete` fails on it. To settle it, give the
+tool a description or list its capabilities in the manifest: `capabilities: [db_read]`, or
+`capabilities: []` for a tool with no such power.
+
 Key options:
 
 ```bash
@@ -344,7 +371,7 @@ Bartizan + Keepward, and emits a standards-based AI-BOM plus governance.
 
 ```bash
 muniment scan ./project                                  # terminal summary
-muniment scan ./project --format cyclonedx > bom.json    # CycloneDX 1.5 ML-BOM (agent components incl.)
+muniment scan ./project --format cyclonedx > bom.json    # CycloneDX 1.6; add --cyclonedx 1.7 for the current version
 muniment scan ./project --format spdx > bom.spdx.json    # SPDX 2.3
 muniment scan ./project --format vex > vex.json          # CycloneDX VEX (detected vulns, exploitable)
 muniment scan ./project --scan-risk                      # fold in Bartizan/Keepward findings (B5)
@@ -391,7 +418,22 @@ keepward audit agent.yaml --fail-on high
 muniment scan ./project --scan-risk --fail-on critical
 ```
 
-**GitHub Actions** (Bartizan ships a composite action, `packages/bartizan/action.yml`):
+**No findings is not the same as clean.** If there was nothing to scan, or nothing that was found could be
+read, the report says *nothing was analyzed*. If some files could not be read, it names them. JSON and SARIF
+carry the same in `coverage` (`complete`, `partial` or `none`). Add `--require-complete` to make either case
+fail the build.
+
+**GitHub Actions**, the whole suite with code-scanning alerts (needs `security-events: write`):
+
+```yaml
+- uses: mk12002/Hornwork@v0.5.0
+  with: { path: ".", fail-on: high, upload-sarif: true }
+```
+
+**GitLab CI**: copy the job in
+[`examples/gitlab-ci.yml`](https://github.com/mk12002/Hornwork/blob/main/examples/gitlab-ci.yml).
+
+**One part at a time** (Bartizan ships a composite action, `packages/bartizan/action.yml`):
 
 ```yaml
 - uses: ./packages/bartizan
@@ -403,7 +445,7 @@ muniment scan ./project --scan-risk --fail-on critical
 Scan a repository's agent context and enforce its lockfile on every pull request:
 
 ```yaml
-- uses: ./packages/bartizan            # or mk12002/Hornwork/packages/bartizan@v0.4.0
+- uses: ./packages/bartizan            # or mk12002/Hornwork/packages/bartizan@v0.5.0
   with: { scan-type: context, target: ".", format: sarif, output: context.sarif, fail-on: high }
 - uses: github/codeql-action/upload-sarif@v3
   with: { sarif_file: context.sarif }
@@ -551,6 +593,7 @@ scans — no `pickle.load`, no `torch.load`, no importing repo code, no invoking
 inspected via static opcode disassembly, configs via static parsing; MCP client configs, hooks, and
 skill scripts are *read*, never launched. The one exception is live inspection of a stdio MCP server
 (`scan mcp`, `--scan-parts`, and `study` or `rules debug` on an `mcp` target), which has to start it (§4.2).
+`hornwork observe` runs a server and its tools on purpose, in a container without a network (§3.1).
 Every test fixture that simulates a malicious artifact uses
 **benign, inert markers** only (e.g. an `echo` of a sentinel string; hosts under the reserved
 `.invalid` TLD). Agent-context fixtures (a poisoned `AGENTS.md`, a malicious `SKILL.md`) are **built at

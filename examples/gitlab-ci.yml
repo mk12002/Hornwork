@@ -1,0 +1,17 @@
+# Example: scan an AI project with Hornwork on GitLab.
+# Copy this job into .gitlab-ci.yml. The reports are kept as job artifacts.
+
+hornwork:
+  image: python:3.12-slim
+  before_script:
+    - pip install --quiet hornwork==0.5.0
+  script:
+    # The first run writes the page to read and does not fail the job; the second is the gate.
+    - hornwork scan . --format html --fail-on critical > hornwork-report.html || [ $? -eq 1 ]
+    - hornwork scan . --quiet --fail-on high --require-complete
+  artifacts:
+    when: always
+    paths: [hornwork-report.html]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

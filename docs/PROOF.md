@@ -81,11 +81,15 @@ own build script. Two files in `42-eicar-street` are deliberately **benign decoy
 
 ![P03](proof/p03.svg)
 
-### P04: Evasion benchmark (14 obfuscated payloads)
+### P04: Evasion benchmark (18 obfuscated payloads)
 
 Pickle protocols 0–5, `STACK_GLOBAL`, gzip/zlib wrapping, base64 staging, NumPy object arrays,
-torch zip archives, and a pickle renamed `.safetensors`. **Bartizan 14/14 · picklescan 11 ·
-modelscan 9 · fickling 9.**
+torch zip archives, a pickle renamed `.safetensors`, the old PyTorch layout, bz2 and xz, and a call after
+a joblib array. **Bartizan 18/18 · picklescan 12 · modelscan 9 · fickling 9** (versions 1.0.5, 0.8.8 and
+0.1.13, 25 December 2026).
+
+These files are this project's own, and the last four are here because Bartizan 0.4.0 missed them. A full
+score means that Bartizan passes its own test, not that nothing gets past it.
 
 ![P04](proof/p04.svg)
 
@@ -185,7 +189,7 @@ an agent reads untrusted web search results *and* can fetch arbitrary URLs.
 
 `huggingface/smolagents` yields **106 components**: 3 models (`c4ai-command-r-v01`,
 `idefics2-8b-chatty`, `gte-small`), 11 datasets, 12 frameworks and 80 libraries. It validates
-against the **official CycloneDX 1.5 and SPDX 2.3 JSON schemas with 0 errors**.
+against the **official CycloneDX 1.6 and SPDX 2.3 JSON schemas with 0 errors**.
 
 ![P14](proof/p14.svg)
 
@@ -213,7 +217,7 @@ A pickle, a `SessionStart` hook and an MCP server launch line are each built to 
 **if they ever run**. After model, context, assembly and AI-BOM scans: **0 files created**.
 
 This does not cover live MCP inspection (`hornwork mcp`, `keepward audit --scan-parts`), which has to
-start a stdio server to list its tools.
+start a stdio server to list its tools, or `hornwork observe`, which runs a server in a sealed container.
 
 ![P17](proof/p17.svg)
 

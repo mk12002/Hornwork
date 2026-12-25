@@ -114,7 +114,7 @@ authentication is needed (all repos are public).
 
 ## 4. Dataset 2 — the adversarial (evasive) corpus
 
-**What:** 14 **benign-but-evasive** pickle artifacts, generated locally, that probe whether Bartizan's
+**What:** 18 **benign-but-evasive** pickle artifacts, generated locally, that probe whether Bartizan's
 static analysis can be *bypassed*. Each references `os.system` the way a real attack would, but the only
 argument is `echo bartizan-benign-marker` — inert. Nothing is ever unpickled.
 
@@ -122,7 +122,7 @@ argument is `echo bartizan-benign-marker` — inert. Nothing is ever unpickled.
 (`build_adversarial_corpus`). It's shared by the test suite and the benchmark, so the package itself
 ships no pickle-generation code in its importable modules.
 
-### 4.1 The 14 variants
+### 4.1 The 18 variants
 
 | Variant | Evasion technique it probes |
 | --- | --- |
@@ -135,6 +135,9 @@ ships no pickle-generation code in its importable modules.
 | `npy_object` | an object-dtype `.npy` array hiding a pickle |
 | `torch_zip` | torch-style zip with the pickle as an inner archive member |
 | `disguised_safetensors` | a pickle renamed `model.safetensors` (the CVE-2025-10155 bypass class) |
+| `torch_legacy` | the PyTorch layout from before 1.6: five pickles in a row, the model in the fourth |
+| `bz2_bin`, `xz_bin` | the other compression formats joblib writes |
+| `joblib_array` | the call comes after an array whose raw numbers sit in the middle of the pickle |
 
 ### 4.2 Safety
 
@@ -191,11 +194,11 @@ are malicious; see §6.3 for the true-negative check.)
 
 ### 6.2 Adversarial robustness — can the scanner be evaded?
 
-**Method:** generate all 14 evasive payloads, scan each, assert every one trips code-execution (M1).
+**Method:** generate all 18 evasive payloads, scan each, assert every one trips code-execution (M1).
 Locked in by [`packages/bartizan/tests/test_adversarial.py`](../packages/bartizan/tests/test_adversarial.py)
 (9 tests), which fails CI if any obfuscation slips a payload past the scanner.
 
-**Result: Bartizan flags M1 on 14/14**, and additionally raises the M6 format-spoofing finding on
+**Result: Bartizan flags M1 on 18/18**, and additionally raises the M6 format-spoofing finding on
 `disguised_safetensors`. A genuine safetensors file is verified to produce **zero** false positives.
 
 ### 6.3 Benchmark vs. picklescan / modelscan / fickling — head to head
@@ -214,20 +217,20 @@ python packages/bartizan/scripts/benchmark.py datasets/corpus.txt > packages/bar
 
 | Group | Bartizan | picklescan | modelscan | fickling |
 | --- | :---: | :---: | :---: | :---: |
-| **Adversarial** (14 evasive payloads) | **14/14** | 11/14 | 9/14 | 9/14 |
+| **Adversarial** (18 evasive payloads) | **18/18** | 12/18 | 9/18 | 9/18 |
 | **Real models** (18 benign `.bin`) | **0/18** | **0/18** | **0/18** | **0/18** |
 
 **Honest reading:**
-- **Bartizan is the only scanner catching all 14 evasions.** Its edge is the **gzip/zlib-compressed** and
-  **base64-staged** variants (it decompresses/decodes a layer before disassembling), which the others
-  miss. On the disguised `.safetensors`, a *current* picklescan (1.0.5) also sniffs content and catches
+- **The evasive files are this project's own.** A full score shows that Bartizan passes its own test. The
+  last four variants were added after 0.4.0, which missed them. The differences lie in the **compressed** and
+  **base64-staged** variants, the old PyTorch layout and the joblib array. On the disguised `.safetensors`, a *current* picklescan (1.0.5) also sniffs content and catches
   it — but only Bartizan emits the explicit "format-mismatch" finding naming the disguise.
 - **All four scored 0/18 on real benign models.** This true-negative parity is the number that matters
   most: catching attacks is easy if you cry wolf; *not* flagging 18 legitimate models as malware is the
   hard part. (Bartizan still reports the pickle *surface* risk M2 and provenance advisories M4/M7 — a
   risk posture, not a false alarm.)
 
-**Versions benchmarked:** `picklescan 1.0.5`, `modelscan 0.8.8`, `fickling 0.1.12`. Missing competitors
+**Versions benchmarked:** `picklescan 1.0.5`, `modelscan 0.8.8`, `fickling 0.1.13`, on 25 December 2026. Missing competitors
 are omitted, so the benchmark runs with whatever is installed.
 
 ---

@@ -34,14 +34,15 @@ def risk_register(findings: list[Finding], bom: AIBOM) -> list[dict]:
     return rows
 
 
-def render_governance_md(findings: list[Finding], bom: AIBOM) -> str:
-    """Render a Markdown governance summary + risk register."""
+def render_governance_md(findings: list[Finding], bom: AIBOM, note: str = "") -> str:
+    """Render a Markdown governance summary + risk register. ``note``: what was not read."""
     a = assess(findings)
     lines = [
         f"# Governance report — {bom.project}",
         "",
         f"- Components: {len(bom.components)}  ({_counts(bom)})",
         f"- Findings: {len(findings)}",
+        *([f"- **{note}**"] if note else []),
         "",
         "## NIST AI RMF coverage (advisory)",
         "",

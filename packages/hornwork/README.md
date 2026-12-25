@@ -24,8 +24,9 @@ hornwork scan ./project     # the whole suite on a project
 | `hornwork context .` | Are this repo's skills / `CLAUDE.md` / hooks / MCP configs safe? (injection, hidden unicode, credential theft, persistence, unsafe settings) |
 | `hornwork model hf:org/name@rev` | Does this model execute code when loaded? (pickle opcodes, evasions, disguised files) |
 | `hornwork mcp "python server.py"` | Is this MCP server poisoned or over-permissioned? **Starts the server** to list its tools; never calls one |
+| `hornwork observe "uvx some-server"` | What does this server really send, and where? **Runs it** in a container without a network, against a fake internet and with planted secrets. Experimental, needs Docker |
 | `hornwork audit .mcp.json` | Does the assembled agent have too much power? Toxic flows, missing gates — and `--recommend` rewrites it to least privilege |
-| `hornwork bom .` | AI Bill of Materials — CycloneDX 1.5 / SPDX 2.3, live OSV vulnerabilities, NIST AI RMF + EU AI Act mapping |
+| `hornwork bom .` | AI Bill of Materials — CycloneDX 1.6 or 1.7 / SPDX 2.3, live OSV vulnerabilities, NIST AI RMF + EU AI Act mapping |
 | `hornwork lock --verify` | Fail CI if a reviewed skill, setting, or MCP server silently changed |
 
 All of it outputs terminal, JSON, HTML, or **SARIF** for GitHub code scanning, and gates CI with
@@ -34,8 +35,8 @@ All of it outputs terminal, JSON, HTML, or **SARIF** for GitHub code scanning, a
 
 > **The one thing that isn't static:** a live stdio MCP server has to be started before it can list its
 > tools. `hornwork mcp "<command>"` and `keepward audit --scan-parts` therefore run the server's own startup
-> code with your privileges, though they never call a tool. Both print a warning. Run untrusted servers in a
-> container, or scan exported tool definitions with `hornwork tools tools.json`, which starts nothing.
+> code with your privileges, though they never call a tool. Both print a warning. For an untrusted server use
+> [`hornwork observe`](https://github.com/mk12002/Hornwork/blob/main/docs/guides/observe.md), which runs it in a sealed container, or scan exported tool definitions with `hornwork tools tools.json`, which starts nothing.
 
 ## Proven on real attacks
 

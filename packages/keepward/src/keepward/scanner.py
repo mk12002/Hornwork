@@ -13,7 +13,7 @@ from hornwork_core.signals import SignalBundle
 from keepward.analysis import agency_score, collect_signals
 from keepward.importers import ImportError_, import_agent
 from keepward.spec.model import AgentSpec
-from keepward.spec.normalize import normalize
+from keepward.spec.normalize import normalize, unrecognized_tools
 
 
 class KeepwardScanner(Scanner):
@@ -39,10 +39,17 @@ class KeepwardScanner(Scanner):
             from keepward.bridge import scan_wired_parts
 
             findings += scan_wired_parts(spec)
+        # A tool that was not understood adds nothing to the score, so say so.
+        unread = [
+            f"what the tool '{name}' does (give it a description, or list its capabilities)"
+            for name in unrecognized_tools(spec)
+        ]
         return ScanResult(
             target=target,
             target_type="agent",
             tool="keepward",
+            coverage="partial" if unread else "complete",
+            unread=unread,
             findings=dedupe(findings),
             score=agency_score(spec),
             meta={"agent_spec": spec.model_dump(mode="json")},
@@ -56,6 +63,8 @@ class KeepwardScanner(Scanner):
                 target=target,
                 target_type="agent",
                 tool="keepward",
+                coverage="none",
+                unread=[str(exc)],
                 findings=[
                     Finding(
                         id="KEEPWARD-import-error",

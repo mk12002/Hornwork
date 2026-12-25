@@ -24,7 +24,9 @@ from bartizan.scanners.model import (
 )
 from bartizan.scanners.model.loader import ResolveError, resolve
 
-__all__ = ["ModelScanner"]
+__all__ = ["RESOLVE_ERROR_ID", "ModelScanner"]
+
+RESOLVE_ERROR_ID = "BARTIZAN-resolve-error"
 
 
 class ModelScanner(Scanner):
@@ -38,10 +40,13 @@ class ModelScanner(Scanner):
         # strict = Fickling-style allowlist mode: flag pickle imports whose module
         # is outside the ML allowlist (opt-in; off by default to avoid noise).
         self.strict = strict
+        self._files = 0
+        self._unread: list[str] = []
 
     def collect_signals(self, target: str) -> SignalBundle:
         bundle = SignalBundle(target="model")
         inventory = resolve(target)
+        self._files = len(inventory.files)
         pickle_scan.collect(inventory.files, bundle, strict=self.strict)
         confusion.collect(inventory.files, bundle, strict=self.strict)
         serialized.collect(inventory.files, bundle, strict=self.strict)
@@ -49,19 +54,31 @@ class ModelScanner(Scanner):
         remote_code.collect(inventory, bundle)
         archive.collect(inventory.files, bundle)
         provenance.collect(inventory, bundle)
+        self._unread = [f"{s.path}: {s.value}" for s in bundle.by_name("pickle.incomplete")]
         return bundle
 
     def scan(self, target: str) -> ScanResult:
         try:
-            return super().scan(target)
+            result = super().scan(target)
+            if self._files == 0:
+                # "No model card" about an empty folder would hide the real answer.
+                result.findings, result.stats = [], {}
+                result.stats = result.compute_stats()
+                result.coverage = "none"
+                result.unread = ["the folder holds no files"]
+            elif self._unread:
+                result.coverage, result.unread = "partial", self._unread
+            return result
         except ResolveError as exc:
             return ScanResult(
                 target=target,
                 target_type="model",
                 tool="bartizan",
+                coverage="none",
+                unread=[str(exc)],
                 findings=[
                     Finding(
-                        id="BARTIZAN-resolve-error",
+                        id=RESOLVE_ERROR_ID,
                         category="M7",
                         title="Could not resolve model target",
                         severity=Severity.INFO,

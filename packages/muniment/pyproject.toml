@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "muniment"
-version = "0.4.0"
+version = "0.5.0"
 description = "AI-BOM generator for AI systems — inventory + governance (part of the Hornwork suite)."
 readme = "README.md"
 requires-python = ">=3.11"

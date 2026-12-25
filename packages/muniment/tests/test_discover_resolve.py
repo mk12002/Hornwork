@@ -74,7 +74,7 @@ def test_cyclonedx_shape(risky_project: Path) -> None:
     bom, _ = _bom(risky_project)
     doc = to_cyclonedx(bom)
     assert doc["bomFormat"] == "CycloneDX"
-    assert doc["specVersion"] == "1.5"
+    assert doc["specVersion"] == "1.6"
     assert doc["serialNumber"].startswith("urn:uuid:")
     types = {c["type"] for c in doc["components"]}
     assert "machine-learning-model" in types

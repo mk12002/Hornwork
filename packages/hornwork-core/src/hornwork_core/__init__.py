@@ -26,7 +26,7 @@ lets core validate tool-owned data (taxonomy codes) it can never import — see
 
 from __future__ import annotations
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 __author__ = "Mohit Kumar"
 
 __all__ = ["__version__"]

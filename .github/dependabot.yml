@@ -19,6 +19,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 7 # most bad releases are caught within days
     open-pull-requests-limit: 5
     labels: ["dependencies"]
     commit-message:
@@ -41,6 +43,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 7 # most bad releases are caught within days
     labels: ["ci"]
     commit-message:
       prefix: "ci"

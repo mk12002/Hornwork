@@ -6,20 +6,89 @@ All notable changes to Hornwork are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-26
+
+### Changed
+
+- **"No findings" now means that something was read.** An empty folder, a config that does not parse, a
+  server that offers nothing or a model that cannot be fetched is reported as *nothing was analyzed*
+  instead of *scanned clean*. If only some files were unreadable, the report names them.
+  JSON reports have two new fields, `coverage` and `unread`.
+- **Keepward names the tools it did not understand.** They add nothing to the agency score, so an agent with
+  tools called `ledger` and `courier` scored as low as one with no tools. The result is now `partial`.
+  A manifest can state a tool's `capabilities`, and `[]` means none.
+- **A path that does not exist exits with 2.** `hornwork model`, `bom` and `audit`, and the same commands of
+  the single tools, printed a note and exited with 0, so a typing mistake passed a build. The same goes for
+  a model that cannot be downloaded and an MCP server that does not answer.
+- **The AI-BOM and VEX are CycloneDX 1.6** instead of 1.5. `--cyclonedx 1.7` writes the current version, which
+  many tools do not read yet. Output is checked against both official schemas.
+- **SARIF from the suite points at real files.** `hornwork scan` and `muniment scan` used names such as
+  `prompt:AGENTS.md:context` as file paths, which GitHub code scanning rejects. Findings about the
+  project as a whole, such as a NIST AI RMF gap, are now run notifications instead of alerts.
+  Fingerprints did not change, so dismissed alerts stay dismissed.
+
 ### Added
 
+- **MCP server code is compared with what its tools say.** A tool can have a harmless name, description and
+  output while its code sends private data away. `hornwork context`, `hornwork scan` and `bartizan scan context` now read
+  the Python code behind local servers, without running it, and report four things: all environment variables or a
+  credential file reaching the network, a downloaded or packed payload being run, a credential file the
+  description does not mention, and a fixed blind copy on outgoing mail. The threat is described in
+  [ShieldNet](https://arxiv.org/abs/2604.04426), which looks for it in network traffic. Only Python is followed; other
+  local code is named as unread.
+- **`hornwork observe` runs an MCP server in a sealed container and reports what it sends where.** Experimental; needs
+  Docker. It works for Python and JavaScript servers and for PyPI and npm packages. The server gets no network and
+  nothing of your machine; a fake internet answers it, and planted secrets and marked input show what leaks, also
+  when encoded. It is not started unless a probe finds no way out of an identical container. Where
+  only a kernel separates containers from your files, it refuses to run without `--shared-kernel`.
+  See [the guide](docs/guides/observe.md).
+- **`hornwork.lock` covers the code of local MCP servers**, not only their launch line. Servers started from a package
+  without an exact version are named as not locked. Lockfiles from 0.4.0 still verify; write them again to add
+  the code.
+- **Keepward reads a local server's tools from its code**, so a tool called `ledger` that opens files, next to one
+  called `courier` that posts to the network, is a toxic combination whatever the names say.
+- `--require-complete` on every scan: exit non-zero if anything could not be read.
+- `--version` for `hornwork`, `bartizan`, `keepward` and `muniment`.
+- `upload-sarif` and `require-complete` in the suite's GitHub Action, and a
+  [GitLab CI example](examples/gitlab-ci.yml).
+- The HTML report has light, dark and print versions with readable contrast, works with a screen reader
+  and fits a phone. It is titled with the tool that made it, and shows every finding without clicking.
+
+- **A GitHub Action for the whole suite**, `mk12002/Hornwork@v0.5.0`. It runs `hornwork scan` and
+  puts the report on the job's summary page. `packages/bartizan` stays for pull-request annotations and for
+  scanning a single model, server or tool file.
+- The release workflow creates the GitHub release, with the packages and their Sigstore signatures attached.
 - A [browser demo](https://huggingface.co/spaces/mk12002/hornwork) that runs the real scanners on
   the visitor's own machine; nothing pasted or chosen there is uploaded.
 
 ### Security
 
+- **The model scanner read only the first pickle in a file.** PyTorch files from before version 1.6 hold five
+  in a row, with the model in the fourth, so a harmful call there was reported only as "pickle present"
+  (HIGH) and not as code execution (CRITICAL). All of them are read now. If you gate with
+  `--fail-on critical`, scan such files again.
+- **An array hid what came after it.** joblib writes raw numbers into the middle of a pickle, and scanning
+  stopped there without a word. The scanner now knows the layout and reads on.
+- **An unfinished scan says so.** Damage, a size or step limit, or LZ4 compression gives
+  `M2-scan-incomplete` (HIGH) and a `partial` result.
+- bz2, xz and lzma files, every part of a multi-part compressed file, names such as `model.pkl.gz`, the
+  oldest PyTorch tar files, pickles named `.npy` or `.npz`, and the good members of a damaged zip are read.
+- **`--strict` allows single functions, not whole modules.** It accepted anything from `builtins`, `torch`,
+  `numpy` and about twenty others, such as `builtins.print` or `numpy.load`.
 - `keepward audit --scan-parts`, and `bartizan study` and `bartizan rules debug` on an `mcp` target, start
   stdio MCP servers just as `bartizan scan mcp` does, but did so without its warning. All of them now warn.
 - The README, PyPI pages and docs said nothing inspected is ever launched. That is true of every static
   scan but not of live MCP inspection, which has to start a stdio server; they now say so.
 
+### Documentation
+
+- The benchmark names the version of each scanner and the date, and says that the evasive files are this
+  project's own. It now has 18 files; the four new ones are those that 0.4.0 missed.
+- Stated limits: the phrase rules are English only, and OWASP references are to the 2025 edition.
+
 ### Fixed
 
+- SARIF rules could list the same tag twice, which the SARIF schema forbids.
 - Keepward listed a tool's capabilities in a different order from run to run in `audit` JSON,
   `import` and hardened configs. They are now sorted, so the same input gives the same report.
 
