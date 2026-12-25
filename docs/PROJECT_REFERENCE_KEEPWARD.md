@@ -184,7 +184,7 @@ so classification improves by adding patterns rather than editing logic. (The le
 Python dict; moving it to a YAML pack loaded like the rule packs — so it can ship through the
 community feed and be extended per project — is tracked as future work.)
 
-Two patterns were narrowed after they proved noisy in practice, and the reasoning generalises:
+Two patterns were narrowed after they proved noisy in practice, and the reasoning generalizes:
 `\bformat\b` classified `format_response` as `DESTRUCTIVE` (hence high-impact, hence a spurious
 missing-gate finding and +10 agency score on a text formatter), and `\bsandbox\b` classified
 "runs in a sandbox" as `CODE_EXEC` — inverted, since the word usually appears because the author is

@@ -48,7 +48,7 @@ inside a notebook is the substantive result here: a dependency scanner that read
 `requirements.txt` would report 3 of these 11 components and call the project inventoried.
 
 Recall is measured on component **identity**, not type. Whether `torch` is a `library` or a
-`framework` is a modelling choice — Muniment calls it a framework in one project and a
+`framework` is a modeling choice — Muniment calls it a framework in one project and a
 library in the other depending on where it was found — so the type assignment is reported
 alongside rather than folded into the recall number, where it would read as a miss.
 

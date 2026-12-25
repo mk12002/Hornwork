@@ -17,7 +17,7 @@ breaks an example breaks CI — these do not rot.
 | [`02_audit_an_agent.py`](02_audit_an_agent.py) | Build an `AgentSpec` in memory and watch the **lethal trifecta** escalate a finding to CRITICAL | `keepward` |
 | [`03_generate_an_ai_bom.py`](03_generate_an_ai_bom.py) | Inventory a project, fold in Bartizan + Keepward risk, emit CycloneDX + a risk register | `muniment[risk]` |
 | [`04_least_privilege_recommendation.py`](04_least_privilege_recommendation.py) | Rewrite an over-privileged agent and prove the score improved | `keepward` |
-| [`05_custom_rule_pack.py`](05_custom_rule_pack.py) | Add organisation-specific detections in YAML, with no Python changes | `bartizan` |
+| [`05_custom_rule_pack.py`](05_custom_rule_pack.py) | Add organization-specific detections in YAML, with no Python changes | `bartizan` |
 | [`06_scan_agent_context.py`](06_scan_agent_context.py) | Scan skills, `AGENTS.md`, hooks and MCP configs (S1–S8); lock them in `hornwork.lock` and catch drift | `bartizan` |
 
 ## The three questions

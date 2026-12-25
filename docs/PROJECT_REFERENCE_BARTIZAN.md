@@ -452,7 +452,7 @@ The `ai/` package implements the above with these concrete decisions:
 - **Gate & degradation.** `run_enrichment(result, ai_config, ai_flag, …)` is the only entry point:
   it runs only when `enabled AND --ai`, catches all provider errors (per-call and top-level) to
   degrade to deterministic-only output with a surfaced note, and returns an `EnrichmentOutcome`.
-- **Reporting.** Terminal/HTML/SARIF/JSON all render AI content as clearly-labelled advisory data,
+- **Reporting.** Terminal/HTML/SARIF/JSON all render AI content as clearly-labeled advisory data,
   separate from the authoritative deterministic findings.
 
 ---

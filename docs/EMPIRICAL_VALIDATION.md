@@ -334,6 +334,6 @@ unpinned dependency — so uniqueness is measured on the `(rule, location)` inst
 **Suite-wide**
 
 The single largest gap across all three layers is the same one: **every corpus except Bartizan's
-19-model study is authored by this project.** These studies bound behaviour and lock it against
+19-model study is authored by this project.** These studies bound behavior and lock it against
 regression; they do not estimate population statistics. A corpus study over public agent
 configurations and public ML repositories is the outstanding work that would change that.

@@ -154,7 +154,7 @@ CycloneDX vulnerabilities/properties. Findings themselves remain `hornwork_core.
 
 Two identity details matter. **`AIBOM.add` merges field-wise** by component key — two discoverers
 finding the same model (a `.py` reference and a notebook cell) is the normal case, so the merge fills
-missing provenance, prefers a concrete licence over `unknown`, and unions findings rather than
+missing provenance, prefers a concrete license over `unknown`, and unions findings rather than
 first-writer-wins. And **models carry a purl** — `pkg:huggingface/org/name@revision` — so they are
 identifiable across tools and advisory feeds, not only libraries.
 

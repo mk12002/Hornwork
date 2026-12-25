@@ -303,7 +303,7 @@ but what the common servers can do is public knowledge. Keepward's server catalo
 (`keepward/catalog.py`) maps well-known servers — filesystem, git, GitHub/GitLab, browsers, fetch, web
 search, email, chat, shells, code runners, databases, secret managers, cloud, payments, docs/ticketing,
 memory — to the capabilities they grant, and adds one *inferred* tool per recognized server
-(labelled `inferred from MCP server …`). So `github` + `fetch` in one `.mcp.json` is reported as the
+(labeled `inferred from MCP server …`). So `github` + `fetch` in one `.mcp.json` is reported as the
 CRITICAL **A2 injectable exfiltration flow** (untrusted issue → private repo → public egress), and a
 filesystem server rooted at `/` gets a wildcard scope. Agent-definition checks that the user cannot
 act on in a client app (A4 missing system prompt, A10 runaway guards) are skipped for client configs.
@@ -562,7 +562,7 @@ A scanner that ingests hostile files must not become the attack, so the controls
 | Layer | Control |
 | --- | --- |
 | **Never execute** | `pickletools.genops` not `pickle.load`; `ast.literal_eval` not `eval`; `yaml.safe_load` not `yaml.load`; configs parsed as data; LangChain files regex-parsed, never imported; `tools/list` only, never `tools/call` |
-| **Never extract** | archives are analysed from the central directory; the rule feed is the one writer, with resolved-path containment, a `.yaml` allowlist, size caps, and streamed copies |
+| **Never extract** | archives are analyzed from the central directory; the rule feed is the one writer, with resolved-path containment, a `.yaml` allowlist, size caps, and streamed copies |
 | **Bound everything** | opcodes, archive members, compression ratio, per-member and total size, nested blobs, regex input, evidence length, **files walked**, and **connection time** — all named limits with `BARTIZAN_LIMIT_*` overrides |
 | **Contain traversal** | directory walks resolve each entry and require it to stay under the scan root, so a symlink to `/` cannot turn a scan into a filesystem traversal |
 | **Fail safe** | every parser catches its errors and records them; a malformed artifact yields a partial result, never a crash — a crash-on-malformed-input scanner is itself a DoS vector |

@@ -116,3 +116,5 @@ muniment scan ./project --scan-risk --govern
 - Adding it to a pipeline → [CI integration](guides/ci.md)
 - Want to understand the design → [Architecture](architecture.md)
 - Evaluating the security posture → [Threat model](threat-model.md)
+
+Created and maintained by [Mohit Kumar](https://github.com/mk12002) (ORCID [0009-0001-6632-4193](https://orcid.org/0009-0001-6632-4193)).

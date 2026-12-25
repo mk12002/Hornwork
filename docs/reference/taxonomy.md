@@ -97,7 +97,7 @@ rather than text heuristics, so they cannot be evaded by rewording a tool descri
 |---|---|---|---|
 | **B1** | Undeclared / unpinned component | MEDIUM | `SLSA` |
 | **B2** | Missing provenance | MEDIUM | `NIST-AI-RMF`, `SLSA` |
-| **B3** | License risk | MEDIUM | SPDX licence list |
+| **B3** | License risk | MEDIUM | SPDX license list |
 | **B4** | Known-vulnerable dependency | *from advisory* | `OSV` |
 | **B5** | High-risk component (from Bartizan/Keepward) | *inherited* | `OWASP:LLM03:2025` |
 | **B6** | Dataset governance gap | MEDIUM | `NIST-AI-RMF` |

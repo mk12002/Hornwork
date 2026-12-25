@@ -80,7 +80,7 @@ A client config names servers, not tools. Keepward's **server catalog**
 ([`src/keepward/catalog.py`](https://github.com/mk12002/Hornwork/blob/main/packages/keepward/src/keepward/catalog.py)) records what well-known servers can do —
 filesystem, git, GitHub/GitLab, browsers, fetch, web search, email, chat, shells, code runners,
 databases, secret managers, cloud, payments, docs/ticketing, memory — and adds one *inferred* tool per
-recognized server (labelled `inferred from MCP server …`). That is enough for the capability graph:
+recognized server (labeled `inferred from MCP server …`). That is enough for the capability graph:
 
 ```
 $ keepward audit .mcp.json          # github + mcp-server-fetch

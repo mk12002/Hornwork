@@ -8,7 +8,7 @@ reproduced from that command; nothing here is hand-written.
 Ground truth is written from the fixture trees by hand, not from Muniment's own
 output — a self-comparison would only prove the tool agrees with itself. Recall is
 measured on component *identity*; the type assignment is reported separately below,
-because whether `torch` is a `library` or a `framework` is a modelling choice rather
+because whether `torch` is a `library` or a `framework` is a modeling choice rather
 than a discovery failure.
 
 | Project | Expected | Found | Recall | Missed | Also reported |

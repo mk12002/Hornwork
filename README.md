@@ -1,35 +1,30 @@
-<div align="center">
+# Hornwork
 
-# 🛡️ Hornwork
+**Your AI agent runs code you never read. Hornwork reads it first.**
 
-### Your AI agent runs code you never read. Hornwork reads it first.
+[![PyPI](https://img.shields.io/pypi/v/hornwork)](https://pypi.org/project/hornwork/)
+[![CI](https://github.com/mk12002/Hornwork/actions/workflows/ci.yml/badge.svg)](https://github.com/mk12002/Hornwork/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mk12002/Hornwork/badge)](https://scorecard.dev/viewer/?uri=github.com/mk12002/Hornwork)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25429828.svg)](https://doi.org/10.5281/zenodo.25429828)
+[![Proof: 18/18 on live inputs](https://img.shields.io/badge/proof-18%2F18%20on%20live%20inputs-brightgreen)](docs/PROOF.md)
+
+**[Documentation](https://mk12002.github.io/Hornwork/)** ·
+**[Evidence](docs/PROOF.md)** ·
+**[Try it in your browser](https://huggingface.co/spaces/mk12002/hornwork)** ·
+[Use it in CI](#use-it-in-ci) ·
+[Security](SECURITY.md)
 
 Open-source, offline security scanner for the **AI agent supply chain** — models, MCP servers,
 agent skills, `CLAUDE.md` / `AGENTS.md`, hooks, and agent configs. Models, skills,
 hooks and configs are only read, never loaded or executed. Live MCP inspection is opt-in and
 [starts the server](#what-is-and-isnt-static).
 
-[![PyPI](https://img.shields.io/pypi/v/hornwork?label=pip%20install%20hornwork&color=2ea44f)](https://pypi.org/project/hornwork/)
-[![CI](https://github.com/mk12002/Hornwork/actions/workflows/ci.yml/badge.svg)](https://github.com/mk12002/Hornwork/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/mk12002/Hornwork/actions/workflows/codeql.yml/badge.svg)](https://github.com/mk12002/Hornwork/actions/workflows/codeql.yml)
-[![Proof: 18/18 on live inputs](https://img.shields.io/badge/proof-18%2F18%20on%20live%20inputs-brightgreen)](docs/PROOF.md)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25429828.svg)](https://doi.org/10.5281/zenodo.25429828)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-
 ```bash
 pip install hornwork
 hornwork scan            # audit every AI agent client on your machine — in seconds
 ```
-
-**[Try it in your browser](https://huggingface.co/spaces/mk12002/hornwork)** ·
-**[Proof on real attacks](docs/PROOF.md)** ·
-**[Documentation](https://mk12002.github.io/Hornwork/)** ·
-[Quick start](https://mk12002.github.io/Hornwork/quickstart/) ·
-[Use in CI](#use-it-in-ci) ·
-[Security](SECURITY.md)
-
-</div>
 
 <p align="center">
   <img src="docs/proof/png/p03.png" alt="Hornwork catching real malicious Hugging Face models that other scanners miss" width="900">
@@ -43,8 +38,6 @@ hornwork scan            # audit every AI agent client on your machine — in se
 | Traps built to create a file if executed | **0 files created** across model, context, agent-config and AI-BOM scans |
 
 Every row is a reproducible script with a screenshot of the real run — see **[docs/PROOF.md](docs/PROOF.md)**.
-
----
 
 ## What is and isn't static
 
@@ -161,7 +154,7 @@ python check.py                                     # ruff + mypy + pytest, all 
 ```
 </details>
 
-## Try it (60 seconds)
+## Quickstart
 
 ```bash
 hornwork scan                        # audit every AI agent client on your machine — Claude Code/Desktop,
@@ -331,20 +324,6 @@ engine = RuleEngine(load_rules(extra_roots=[Path("./my-rules")]))
 Full reference: **[Python API](https://mk12002.github.io/Hornwork/reference/api/)** ·
 runnable scripts in **[`examples/`](examples/)** (exercised by CI, so they can't rot).
 
-## Documentation
-
-- **[docs/USAGE.md](docs/USAGE.md)** — the practical end-to-end guide: install, every command, output
-  formats, CI, config, and how the tools compose.
-- **[docs/guides/context.md](docs/guides/context.md)** — scanning skills, `CLAUDE.md`/`AGENTS.md`, hooks,
-  and MCP configs; the machine audit; `hornwork.lock`.
-- **[docs/LANDSCAPE.md](docs/LANDSCAPE.md)** — competitive & research landscape: existing tools,
-  platforms, and academic work, and where Hornwork fits.
-- **[docs/EMPIRICAL_VALIDATION.md](docs/EMPIRICAL_VALIDATION.md)** — corpus study, adversarial suite,
-  and the picklescan benchmark.
-- **[docs/DATASETS_AND_TESTING.md](docs/DATASETS_AND_TESTING.md)** — full reference for the external
-  datasets (19-model corpus, adversarial corpus, config samples) and every test run on them.
-- **[HORNWORK.md](HORNWORK.md)** + `docs/PROJECT_REFERENCE_*.md` — design contract and per-tool deep dives.
-
 ## Why it's credible
 
 **Proven on live, real-world inputs — 18 / 18 proofs pass, each with a screenshot of the real run:
@@ -401,51 +380,25 @@ made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in
   (`python check.py`), matrixed in CI. Releases are ordered (core first), **Sigstore-signed**, and
   ship Hornwork's own AI-BOM as an artifact — the project applies its own advice to itself.
 
-## Contributing
+## Security
 
-Detections are **YAML, not code** — a new rule is a pull request with one rule, one benign fixture,
-and one test ([how](CONTRIBUTING.md)). Good places to start:
+Report a vulnerability in Hornwork privately through
+[GitHub's private reporting](https://github.com/mk12002/Hornwork/security/advisories/new), never in a public issue.
+The policy is in [SECURITY.md](SECURITY.md).
 
-- **A missed attack?** Open an issue with a (benign) sample — for a scanner, an evasion is a bug.
-- **A false positive?** Paste the line; it becomes a regression test in `tests/test_context_precision.py`.
-- **A new MCP server or agent framework?** Add it to Keepward's [server catalog](packages/keepward/src/keepward/catalog.py) or importers.
+## Documentation
 
-If Hornwork saved you from loading something nasty, **⭐ star the repo** — it's how other developers find it.
-
-<!-- toolbox:start -->
-## More tools from the same author
-
-Hornwork is one of five open-source security scanners by [Mohit Kumar](https://github.com/mk12002),
-built on the same principles: static analysis, offline by default, SARIF output for code scanning,
-a GitHub Action, and the Apache-2.0 license.
-
-| Tool | The question it answers | Install |
-|---|---|---|
-| [Stowscan](https://github.com/mk12002/stowscan) | Is this repository safe to open, install and build? | `pip install stowscan` |
-| [Pipeward](https://github.com/mk12002/pipeward) | Can a pull request take over my CI/CD pipeline and its secrets? | `pip install pipeward` |
-| [Permtrail](https://github.com/mk12002/permtrail) | Who in my Kubernetes cluster can become cluster-admin, and how? | `pip install permtrail` |
-| [pqsift](https://github.com/mk12002/pqsift) | Which cryptography will quantum computers break, and what do I fix first? | `pip install pqsift` |
-<!-- toolbox:end -->
-
-## Author and citation
-
-Hornwork is created and maintained by **[Mohit Kumar](https://github.com/mk12002)**
-(ORCID [0009-0001-6632-4193](https://orcid.org/0009-0001-6632-4193), [AUTHORS.md](AUTHORS.md)). If you use it or its results in research, please cite it with GitHub's
-**Cite this repository** button, or:
-
-```bibtex
-@software{kumar_hornwork_2026,
-  author  = {Kumar, Mohit},
-  title   = {Hornwork: a security stack for agentic AI},
-  year    = {2026},
-  version = {0.4.0},
-  doi     = {10.5281/zenodo.25429828},
-  url     = {https://github.com/mk12002/Hornwork}
-}
-```
-
-Licensed under [Apache-2.0](LICENSE). If you redistribute it, keep the [LICENSE](LICENSE) and
-[NOTICE](NOTICE) files.
+- **[docs/USAGE.md](docs/USAGE.md)** — the practical end-to-end guide: install, every command, output
+  formats, CI, config, and how the tools compose.
+- **[docs/guides/context.md](docs/guides/context.md)** — scanning skills, `CLAUDE.md`/`AGENTS.md`, hooks,
+  and MCP configs; the machine audit; `hornwork.lock`.
+- **[docs/LANDSCAPE.md](docs/LANDSCAPE.md)** — competitive & research landscape: existing tools,
+  platforms, and academic work, and where Hornwork fits.
+- **[docs/EMPIRICAL_VALIDATION.md](docs/EMPIRICAL_VALIDATION.md)** — corpus study, adversarial suite,
+  and the picklescan benchmark.
+- **[docs/DATASETS_AND_TESTING.md](docs/DATASETS_AND_TESTING.md)** — full reference for the external
+  datasets (19-model corpus, adversarial corpus, config samples) and every test run on them.
+- **[HORNWORK.md](HORNWORK.md)** + `docs/PROJECT_REFERENCE_*.md` — design contract and per-tool deep dives.
 
 ## Roadmap
 
@@ -464,3 +417,55 @@ Licensed under [Apache-2.0](LICENSE). If you redistribute it, keep the [LICENSE]
 <sub>Created by <a href="https://github.com/mk12002">Mohit Kumar</a>. Hornwork is a defensive security project. It detects and reports risk; it never weaponizes.
 Fixtures are benign and inert by design.</sub>
 </div>
+
+## Contributing
+
+Detections are **YAML, not code** — a new rule is a pull request with one rule, one benign fixture,
+and one test ([how](CONTRIBUTING.md)). Good places to start:
+
+- **A missed attack?** Open an issue with a (benign) sample — for a scanner, an evasion is a bug.
+- **A false positive?** Paste the line; it becomes a regression test in `tests/test_context_precision.py`.
+- **A new MCP server or agent framework?** Add it to Keepward's [server catalog](packages/keepward/src/keepward/catalog.py) or importers.
+
+If Hornwork saved you from loading something nasty, **⭐ star the repo** — it's how other developers find it.
+
+## Citation
+
+<a id="author-and-citation"></a>
+
+If you use Hornwork in research or tooling, please cite it. GitHub's **Cite this repository** button
+reads [CITATION.cff](CITATION.cff). This DOI always resolves to the latest version:
+
+```bibtex
+@software{kumar_hornwork,
+  author    = {Kumar, Mohit},
+  title     = {Hornwork: a security stack for agentic AI},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25429828},
+  url       = {https://github.com/mk12002/Hornwork}
+}
+```
+
+<!-- toolbox:start -->
+## More tools from the same author
+
+Hornwork is one of five open-source security scanners by [Mohit Kumar](https://github.com/mk12002),
+built on the same principles: static analysis, offline by default, SARIF output for code scanning,
+a GitHub Action, and the Apache-2.0 license.
+
+| Tool | The question it answers | Install |
+|---|---|---|
+| [Stowscan](https://github.com/mk12002/stowscan) | Is this repository safe to open, install and build? | `pip install stowscan` |
+| [Pipeward](https://github.com/mk12002/pipeward) | Can a pull request take over my CI/CD pipeline and its secrets? | `pip install pipeward` |
+| [Permtrail](https://github.com/mk12002/permtrail) | Who in my Kubernetes cluster can become cluster-admin, and how? | `pip install permtrail` |
+| [pqsift](https://github.com/mk12002/pqsift) | Which cryptography will quantum computers break, and what do I fix first? | `pip install pqsift` |
+<!-- toolbox:end -->
+
+## Author and license
+
+Created and maintained by [Mohit Kumar](https://github.com/mk12002)
+(ORCID [0009-0001-6632-4193](https://orcid.org/0009-0001-6632-4193)). See [AUTHORS.md](AUTHORS.md).
+
+Licensed under [Apache-2.0](LICENSE). If you redistribute it, keep the [LICENSE](LICENSE) and
+[NOTICE](NOTICE) files.
