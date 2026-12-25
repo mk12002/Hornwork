@@ -204,10 +204,16 @@ def has_wildcard_scope(tool: Tool) -> bool:
     return any(_WILDCARD_SCOPE.search(s) for s in tool.scopes)
 
 
+def unrecognized_tools(spec: AgentSpec) -> list[str]:
+    """Names of the tools whose purpose could not be told from their name or description."""
+    return [t.name for t in spec.tools if Capability.UNKNOWN in t.capabilities]
+
+
 def normalize(spec: AgentSpec) -> AgentSpec:
     """Tag every tool with capabilities and mark sensitive data sources. In place."""
     for tool in spec.tools:
-        if not tool.capabilities:
+        # An empty list written in a manifest is a statement: this tool has no such power.
+        if not tool.capabilities and "capabilities" not in tool.model_fields_set:
             tool.capabilities = classify_tool(tool)
     for ds in spec.data_sources:
         if ds.kind.lower() in _SENSITIVE_KINDS:

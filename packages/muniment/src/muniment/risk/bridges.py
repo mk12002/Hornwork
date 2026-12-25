@@ -35,12 +35,23 @@ def _b5(component: Component, worst: Severity, source_tool: str, n: int) -> Find
     )
 
 
-def _rehome(findings: list[Finding], component_key: str) -> list[Finding]:
-    """Point each imported finding at the owning component (so it attaches)."""
+def _rehome(
+    findings: list[Finding], component_key: str, file: str | None = None
+) -> list[Finding]:
+    """Point each imported finding at the owning component (so it attaches).
+
+    ``file`` is where it was found; by default the path the sibling tool reported.
+    """
     out: list[Finding] = []
     for f in findings:
         out.append(
-            f.model_copy(update={"location": f.location.model_copy(update={"path": component_key})})
+            f.model_copy(
+                update={
+                    "location": f.location.model_copy(
+                        update={"path": component_key, "file": file or f.location.path}
+                    )
+                }
+            )
         )
     return out
 
@@ -71,7 +82,7 @@ def _bartizan_on_models(bom: AIBOM, root: Path, offline: bool) -> list[Finding]:
             continue
         real = [f for f in result.findings if f.source != "analyzer"]
         if real:
-            findings += _rehome(real, c.key)
+            findings += _rehome(real, c.key, c.location)
             worst = max((f.severity for f in real), default=Severity.INFO)
             if worst >= Severity.HIGH:
                 findings.append(_b5(c, worst, "Bartizan", len(real)))
@@ -113,7 +124,7 @@ def _keepward_on_assemblies(bom: AIBOM, root: Path) -> list[Finding]:
         real = [f for f in result.findings if f.source != "analyzer"]
         if real:
             key = f"assembly:{loc}"
-            findings += _rehome(real, key)
+            findings += _rehome(real, key, loc)
             worst = max((f.severity for f in real), default=Severity.INFO)
             if worst >= Severity.HIGH:
                 # Synthesize a component so the assembly risk has a home in the BOM.

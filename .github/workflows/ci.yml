@@ -12,6 +12,26 @@ permissions:
   contents: read
 
 jobs:
+  # The sandbox of `hornwork observe`, with real containers. Everywhere else its tests use a fake Docker.
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install ./packages/hornwork-core ./packages/bartizan ./packages/keepward ./packages/muniment ./packages/hornwork
+          pip install "pytest==9.1.1"
+      - name: Test in real containers
+        working-directory: packages/hornwork
+        env:
+          HORNWORK_TEST_DOCKER: "1"
+        run: pytest tests/test_observe.py
+
   quality:
     runs-on: ubuntu-latest
     strategy:
@@ -24,6 +44,8 @@ jobs:
         working-directory: packages/${{ matrix.package }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

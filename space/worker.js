@@ -3,7 +3,7 @@
 // Bump HORNWORK on each release.
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 
-const HORNWORK = "0.4.0";
+const HORNWORK = "0.5.0";
 const PACKAGES = ["hornwork-core", "bartizan", "keepward"].map((p) => `${p}==${HORNWORK}`);
 const FUNCTIONS = new Set(["scan_context_text", "audit_agent", "recommend_agent", "scan_model"]);
 const EXAMPLES = ["EXAMPLE_SKILL", "EXAMPLE_CLAUDE_MD", "EXAMPLE_TRIFECTA", "EXAMPLE_DEVOPS",

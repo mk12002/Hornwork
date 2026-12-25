@@ -13,19 +13,24 @@ theme:
     logo: material/shield-check
     repo: fontawesome/brands/github
   palette:
-    # Respect the reader's OS setting first, with a manual toggle.
     - media: "(prefers-color-scheme)"
-      toggle: { icon: material/brightness-auto, name: Follow system }
+      toggle:
+        icon: material/brightness-auto
+        name: Follow system
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: indigo
       accent: indigo
-      toggle: { icon: material/brightness-7, name: Dark mode }
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: indigo
       accent: indigo
-      toggle: { icon: material/brightness-4, name: Light mode }
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
   features:
     - navigation.instant
     - navigation.tracking
@@ -95,6 +100,7 @@ nav:
       - Scanning models: guides/models.md
       - Scanning MCP servers: guides/mcp.md
       - Scanning skills & agent context: guides/context.md
+      - Running a server in a sandbox: guides/observe.md
       - Auditing agents: guides/agents.md
       - Generating an AI-BOM: guides/bom.md
       - CI integration: guides/ci.md

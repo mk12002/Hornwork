@@ -92,7 +92,8 @@ EXAMPLE_ASSISTANT = """\
 def _findings_table(result: object, empty: str) -> str:
     findings = result.sorted_findings()  # type: ignore[attr-defined]
     if not findings:
-        return f"\n_{empty}_\n"
+        note = result.coverage_note()  # type: ignore[attr-defined]
+        return f"\n_{note or empty}_\n"
     rows = [
         "| Severity | Code | Finding | Where |",
         "| --- | --- | --- | --- |",

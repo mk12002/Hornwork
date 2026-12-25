@@ -27,8 +27,11 @@ We aim to acknowledge reports within **72 hours** and to provide a remediation t
 Security-relevant issues include, but are not limited to:
 
 - A crafted artifact that causes Hornwork to **execute code**, escape its static-analysis boundary, or
-  invoke `pickle.load` / `torch.load` / import target code (this must **never** happen — Hornwork is
-  inspection-only).
+  invoke `pickle.load` / `torch.load` / import target code (this must **never** happen in a scan; only
+  live MCP inspection and `hornwork observe` start a server, and they say so).
+- **A way out of the `hornwork observe` sandbox**: a server that reaches the network, a file, a variable or a
+  process of the host, or a run that starts although the sandbox is not sealed. Bugs in Docker or the kernel
+  themselves belong to those projects, but tell us if Hornwork could have refused.
 - A resource-exhaustion vector (decompression bomb, opcode blow-up, path traversal on extraction) that
   bypasses the limits in `hornwork_core.limits`.
 - A **scan bypass** — an input that makes a scan crash, hang, or stop early so that *other* risks in
@@ -49,8 +52,12 @@ Hornwork is a **defensive, detection-oriented** project. When submitting a PoC:
 
 ## Supported versions
 
-Hornwork is at `v0.3`. Security fixes are applied to the latest release. Once tagged releases exist on
-PyPI, this table will track supported versions.
+Hornwork is pre-1.0. Security fixes go into the next release, so use the latest one.
+
+| Version | Supported |
+|---|---|
+| 0.5.x | ✅ |
+| < 0.5 | ❌ |
 
 ## Our commitments
 
@@ -77,6 +84,8 @@ PyPI, this table will track supported versions.
   archive members, compression ratio, member and total size, nested blobs, regex input, evidence
   length, files walked, and connection time. A malformed value falls back to the default rather than
   disabling the control or crashing the scan.
+- **Limits are reported.** When a limit, damage or an unsupported format stops a pickle scan, the result is
+  marked `partial` and a HIGH finding says what was not read. `--require-complete` fails on it.
 - **No egress unless asked.** OSV lookups are offline by default (`--online` opts in), the AI layer is
   off and local-first when on, and no ambient credentials are sent to the Hugging Face Hub.
 

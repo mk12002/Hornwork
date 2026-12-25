@@ -16,6 +16,7 @@ from hornwork_core.report.console import err_console
 from hornwork_core.severity import parse_severity
 from hornwork_core.signals import SignalBundle
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 
@@ -45,8 +46,18 @@ app.add_typer(rules_app, name="rules")
 
 _err = err_console()
 
+
+def _print_version(wanted: bool) -> None:
+    if wanted:
+        version()
+        raise typer.Exit()
+
+
 @app.callback()
 def _root(
+    _version: bool = typer.Option(
+        False, "--version", callback=_print_version, is_eager=True, help="Print the version."
+    ),
     verbose: int = typer.Option(
         0,
         "--verbose",
@@ -80,13 +91,13 @@ def _emit(result: ScanResult, fmt: str, *, quiet: bool = False) -> None:
         typer.echo(output)
 
 
-def _finish(result: ScanResult, fail_on: str) -> None:
+def _finish(result: ScanResult, fail_on: str, require_complete: bool = False) -> None:
     try:
         threshold = parse_severity(fail_on)
     except ValueError as exc:
         _err.print(f"[bold red]{exc}[/bold red]")
         raise typer.Exit(code=2) from exc
-    raise typer.Exit(code=result.exit_code(threshold))
+    raise typer.Exit(code=result.exit_code(threshold, require_complete=require_complete))
 
 
 def _enrich(
@@ -181,19 +192,26 @@ def scan_model(
         help="Allowlist mode: flag pickle imports outside the ML module allowlist.",
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
 ) -> None:
     """Scan an ML model artifact for supply-chain risks (M1–M7)."""
     from bartizan.config import load_settings
-    from bartizan.scanners.model import ModelScanner
+    from bartizan.scanners.model import RESOLVE_ERROR_ID, ModelScanner
 
     engine = _load_engine()
     strict_mode = strict or load_settings().strict_allowlist
     scanner = ModelScanner(engine, strict=strict_mode)
     result = scanner.scan(target)
+    if any(f.id == RESOLVE_ERROR_ID for f in result.findings):
+        # A mistyped path or a failed download must not pass a build.
+        _emit(result, fmt, quiet=quiet)
+        raise typer.Exit(code=2)
     result = _enrich(result, ai_flag=ai, model_card=_read_model_card(target))
     result = _postprocess(result, baseline)
     _emit(result, fmt, quiet=quiet)
-    _finish(result, fail_on)
+    _finish(result, fail_on, require_complete)
 
 
 def _warn_if_stdio(target: str) -> None:
@@ -225,18 +243,24 @@ def scan_mcp(
         None, "--baseline", help="Report only findings absent from this prior JSON result."
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
 ) -> None:
     """Scan an MCP server for tool-poisoning and permission risks (P1–P9)."""
-    from bartizan.scanners.mcp import MCPScanner
+    from bartizan.scanners.mcp import CONNECT_ERROR_ID, MCPScanner
 
     _warn_if_stdio(target)
     engine = _load_engine()
     scanner = MCPScanner(engine)
     result = scanner.scan(target)
+    if any(f.id == CONNECT_ERROR_ID for f in result.findings):
+        _emit(result, fmt, quiet=quiet)
+        raise typer.Exit(code=2)
     result = _enrich(result, ai_flag=ai, semantic_targets=_mcp_semantic_targets(scanner))
     result = _postprocess(result, baseline)
     _emit(result, fmt, quiet=quiet)
-    _finish(result, fail_on)
+    _finish(result, fail_on, require_complete)
 
 
 @scan_app.command("toolspec")
@@ -249,6 +273,9 @@ def scan_toolspec(
         None, "--baseline", help="Report only findings absent from this prior JSON result."
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
 ) -> None:
     """Scan an OpenAI/Anthropic/LangChain tool-definition file (P1–P9)."""
     from bartizan.scanners.mcp import MCPScanner
@@ -267,7 +294,7 @@ def scan_toolspec(
     result = _enrich(result, ai_flag=ai, semantic_targets=semantic)
     result = _postprocess(result, baseline)
     _emit(result, fmt, quiet=quiet)
-    _finish(result, fail_on)
+    _finish(result, fail_on, require_complete)
 
 
 def _context_semantic_targets(scanner: object) -> list[dict[str, str]] | None:
@@ -297,6 +324,9 @@ def scan_context(
         None, "--baseline", help="Report only findings absent from this prior JSON result."
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
 ) -> None:
     """Scan agent skills, context files, agent settings, and MCP configs (S1–S8)."""
     from bartizan.scanners.context import ContextScanner
@@ -309,7 +339,7 @@ def scan_context(
     result = _enrich(result, ai_flag=ai, semantic_targets=_context_semantic_targets(scanner))
     result = _postprocess(result, baseline)
     _emit(result, fmt, quiet=quiet)
-    _finish(result, fail_on)
+    _finish(result, fail_on, require_complete)
 
 
 def local_scan_result(project: Path | None = None) -> ScanResult:
@@ -347,6 +377,9 @@ def scan_local(
         None, "--baseline", help="Report only findings absent from this prior JSON result."
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
 ) -> None:
     """Audit every AI agent client on this machine: Claude Code/Desktop, Cursor, VS Code,
     Windsurf, Gemini CLI, Codex, Zed, Cline, Continue — configs, skills, hooks, context.
@@ -361,7 +394,7 @@ def scan_local(
         _err.print(f"[dim]clients found: {clients}[/dim]")
     result = _postprocess(result, baseline)
     _emit(result, fmt, quiet=quiet)
-    _finish(result, fail_on)
+    _finish(result, fail_on, require_complete)
 
 
 @app.command("lock")
@@ -378,8 +411,11 @@ def lock(
         "medium", "--fail-on", help="With --verify: exit non-zero at/above this severity."
     ),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
 ) -> None:
-    """Pin skills, context files, agent settings, and MCP server launches in hornwork.lock.
+    """Pin skills, context files, agent settings, and MCP servers with their local code.
 
     Commit the lockfile; run ``bartizan lock --verify`` in CI to fail on any silent
     change (rug-pull) to the agent supply chain you reviewed.
@@ -396,6 +432,8 @@ def lock(
         entries = lf.compute_entries(inventory)
         path.write_text(lf.render(entries), encoding="utf-8", newline="\n")
         _err.print(f"[green]locked {len(entries)} artifact(s) → {path}[/green]")
+        for item in lf.unpinned(inventory):
+            _err.print(f"[yellow]not locked: {escape(item)}[/yellow]")
         return
     if not path.is_file():
         _err.print(f"[bold red]lockfile not found: {path} (run `bartizan lock` first)[/bold red]")
@@ -406,7 +444,7 @@ def lock(
         _err.print(f"[bold red]{exc}[/bold red]")
         raise typer.Exit(code=2) from exc
     _emit(result, fmt, quiet=quiet)
-    _finish(result, fail_on)
+    _finish(result, fail_on, require_complete)
 
 
 @rules_app.command("list")

@@ -4,7 +4,7 @@ This is Keepward's canonical, documented schema — also the way a user describe
 agent Keepward can't otherwise parse. Keys mirror the AgentSpec IR:
 
     name, model, system_prompt, autonomy,
-    tools: [{name, source, description, scopes, sandboxed, gate}],
+    tools: [{name, source, description, scopes, capabilities, sandboxed, gate}],
     data_sources: [{name, kind, scope, sensitive}],
     mcp_servers: [...], limits: {max_iterations, budget, timeout_s}
 """

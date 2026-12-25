@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hornwork"
-version = "0.4.0"
+version = "0.5.0"
 description = "The security stack for agentic AI — one CLI over Bartizan, Keepward, and Muniment."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -69,7 +69,8 @@ select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
 ignore = ["B008", "RUF001", "RUF002", "RUF003"]
 
 [tool.mypy]
-python_version = "3.11"
+# No python_version: dependencies ship type stubs for the Python they are installed on, so
+# checking them as 3.11 fails on 3.12 and later. CI checks every supported version.
 disallow_untyped_defs = true
 no_implicit_optional = true
 warn_unused_ignores = true

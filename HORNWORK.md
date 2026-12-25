@@ -165,6 +165,13 @@ suite; tools depend on core).
    Keepward's MCP server catalog; Muniment skill/context components and the context risk bridge; the
    `hornwork scan` machine audit; `unless:` rule suppressors; SARIF line regions.
 
+6. ✅ **v0.5 — what a server does, not only what it says.** `hornwork_core.servercode` reads the code behind local MCP
+   servers (used by Bartizan and Keepward). `hornwork observe` runs a server in a sealed container and lives in
+   `packages/hornwork/src/hornwork/observe/`: `plan.py` (what to install and run, without secrets), `sandbox.py`
+   (containers, fail-closed checks), `probe.py` (tries to escape), `sink.py` (the fake internet; standard library only,
+   because it runs inside the container), `session.py` (a bounded MCP client). No scanner depends on it, and no
+   scan calls it.
+
 The suite composes end to end. Remaining roadmap items (PyPI publish, a larger cross-tool corpus
-study, static source analysis of MCP server packages, an opt-in runtime MCP gateway) are additive and
+study, reading the source of downloaded MCP server packages, an opt-in runtime MCP gateway) are additive and
 do not change the core contract.

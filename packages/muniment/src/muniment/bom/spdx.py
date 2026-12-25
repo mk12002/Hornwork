@@ -17,7 +17,7 @@ from muniment.bom.model import AIBOM, Component
 _NOASSERTION = "NOASSERTION"
 _SPDXID_BAD = re.compile(r"[^A-Za-z0-9.\-]+")
 
-# SPDX defines ~40 typed relationships where CycloneDX 1.5 has only "dependsOn", so
+# SPDX defines ~40 typed relationships where CycloneDX has only "dependsOn", so
 # the AIBOM's own relationship verbs survive translation here instead of being
 # flattened. Anything unmapped degrades to DEPENDS_ON, which is always true.
 _RELATIONSHIP_TYPE: dict[str, str] = {

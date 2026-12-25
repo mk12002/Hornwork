@@ -2,7 +2,7 @@
 #
 #   repos:
 #     - repo: https://github.com/mk12002/Hornwork
-#       rev: v0.4.0
+#       rev: v0.5.0
 #       hooks:
 #         - id: bartizan-scan-context        # skills, CLAUDE.md/AGENTS.md, hooks, MCP configs
 #         - id: bartizan-lock-verify         # fail on drift from a committed hornwork.lock

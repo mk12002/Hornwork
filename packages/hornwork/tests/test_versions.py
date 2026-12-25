@@ -89,6 +89,20 @@ def test_all_packages_share_one_version() -> None:
     assert len(set(versions.values())) == 1, f"version skew across the workspace: {versions}"
 
 
+def test_pre_commit_shim_installs_this_version() -> None:
+    """pre-commit installs the repo root, which pins the release it runs."""
+    root = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text("utf-8"))["project"]
+    version = _declared_version("hornwork")
+    assert root["version"] == version
+    assert root["dependencies"] == [f"hornwork=={version}"]
+
+
+def test_readme_action_example_uses_this_version() -> None:
+    readme = (REPO_ROOT / "README.md").read_text("utf-8")
+    pins = set(re.findall(r"mk12002/Hornwork(?:/packages/bartizan)?@v([0-9.]+[0-9])", readme))
+    assert pins == {_declared_version("hornwork")}
+
+
 def test_src_layout_is_used_everywhere() -> None:
     """Every package keeps its module under src/ so imports resolve to the installed
     wheel rather than the working directory — which is what catches a data file

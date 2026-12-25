@@ -93,6 +93,8 @@ Versions move in lockstep. `packages/hornwork/tests/test_versions.py` fails if a
 disagree:
 
 - `version = "X.Y.Z"` in all five `packages/*/pyproject.toml`
+- `version` and the `hornwork==X.Y.Z` pin in the root `pyproject.toml` (pre-commit uses it)
+- the `@vX.Y.Z` Action examples in the README and `docs/`
 - `__version__ = "X.Y.Z"` in all five `packages/*/src/*/__init__.py`
 - `version:` and `date-released:` in `CITATION.cff`
 - a `## [X.Y.Z] — YYYY-MM-DD` section in `CHANGELOG.md`, with an empty `## [Unreleased]` above it
@@ -118,7 +120,7 @@ git tag -a vX.Y.Z -m "Hornwork vX.Y.Z"
 git push origin vX.Y.Z
 ```
 Watch **Actions → Release**. Expected order: `core` (version check → build → publish
-`hornwork-core` → sign), then the four `tools` jobs in parallel, plus `self-bom`. If you
+`hornwork-core` → sign), then the four `tools` jobs in parallel, plus `self-bom`, and last the GitHub release. If you
 configured required reviewers, approve the `pypi-*` environments when prompted.
 
 ### B5. Verify the release
@@ -130,12 +132,11 @@ hornwork scan
 ```
 Then check:
 - <https://pypi.org/project/hornwork/> and the other four project pages render properly.
-- **GitHub Release:** *Releases → Draft a new release* → choose tag `vX.Y.Z` → paste the
-  CHANGELOG section. Attach the `hornwork-ai-bom` artifact (download it from the Release run's
-  *Artifacts*) and the Sigstore bundles (`signing-artifacts-*`).
-- The GitHub Action reference `mk12002/Hornwork/packages/bartizan@vX.Y.Z` now resolves.
-- pre-commit `rev: vX.Y.Z` now works: the repo root depends on `hornwork==X.Y.Z`, so bump
-  `pyproject.toml` (root) to the same version in B1.
+- **GitHub Release:** the workflow created it from the CHANGELOG section, with the packages, the
+  Sigstore bundles and the AI-BOM attached. Zenodo archives it.
+- The GitHub Action references `mk12002/Hornwork@vX.Y.Z` and
+  `mk12002/Hornwork/packages/bartizan@vX.Y.Z` now resolve.
+- pre-commit `rev: vX.Y.Z` now works: the repo root depends on `hornwork==X.Y.Z`.
 
 ---
 

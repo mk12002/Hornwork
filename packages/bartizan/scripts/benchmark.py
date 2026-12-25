@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
+from datetime import UTC, datetime
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from bartizan.rules import RuleEngine, load_rules
@@ -157,15 +159,31 @@ def run(manifest: Path | None) -> tuple[list[str], dict[str, list[Row]]]:
     return names, groups
 
 
-def _fmt(v: Verdict) -> str:
-    return "flag" if v is True else ("miss" if v is False else "n/a")
+def _fmt(v: Verdict, *, benign: bool = False) -> str:
+    return "flag" if v is True else ("n/a" if v is None else "clean" if benign else "miss")
+
+
+def _versions(names: list[str]) -> str:
+    """Name and version of each scanner: a comparison means little without them."""
+    found = []
+    for name in names:
+        try:
+            found.append(f"{name} {version(name.lower())}")
+        except PackageNotFoundError:
+            found.append(name)
+    return ", ".join(found)
 
 
 def render_markdown(names: list[str], groups: dict[str, list[Row]]) -> str:
     lines = [
         "# Bartizan vs. open pickle scanners",
         "",
-        f"Code-execution detection on pickle artifacts. Scanners compared: {', '.join(names)}.",
+        "Code-execution detection on pickle artifacts, measured on "
+        f"{datetime.now(UTC):%Y-%m-%d} with {_versions(names)}.",
+        "",
+        "The evasive files are Bartizan's own test set, so a full score there only means that",
+        "Bartizan passes its own test. It says nothing about files nobody has thought of yet.",
+        "Bartizan 0.4.0 missed the last four: old PyTorch layout, bz2, xz and joblib array.",
         "",
     ]
     for group, rows in groups.items():
@@ -178,7 +196,8 @@ def render_markdown(names: list[str], groups: dict[str, list[Row]]) -> str:
         lines += ["", "| Artifact | " + " | ".join(names) + " |"]
         lines.append("| --- | " + " | ".join([":---:"] * len(names)) + " |")
         for label, verdicts in rows:
-            lines.append(f"| {label} | " + " | ".join(_fmt(verdicts[n]) for n in names) + " |")
+            cells = [_fmt(verdicts[n], benign=group == "real-models") for n in names]
+            lines.append(f"| {label} | " + " | ".join(cells) + " |")
         lines.append("")
     return "\n".join(lines) + "\n"
 

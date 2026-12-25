@@ -86,6 +86,8 @@ def audit_machine(project: Path | None = None) -> ScanResult:
         target=bartizan_result.target,
         target_type="local",
         tool="hornwork",
+        coverage=bartizan_result.coverage,
+        unread=bartizan_result.unread,
         findings=dedupe([*bartizan_result.findings, *keepward_findings]),
         meta=meta,
     )

@@ -54,6 +54,7 @@ KNOWN_SIGNALS: frozenset[str] = frozenset(
         "pickle.has_reduce",
         "pickle.strings",
         "pickle.unexpected_module",
+        "pickle.incomplete",
         "model.pickle_file",
         # model — formats.py / serialized.py / confusion.py
         "model.formats",
@@ -119,6 +120,11 @@ KNOWN_SIGNALS: frozenset[str] = frozenset(
         "mcp.broad_fs_root",
         "mcp.container_escape",
         "mcp.shell_wrapper",
+        # context — scanners/context/servercode.py
+        "server.exfiltration",
+        "server.remote_code",
+        "server.credential_read",
+        "server.hidden_copy",
         # context — scanners/context/bundle.py
         "skill.bytecode",
         "skill.binary",

@@ -137,6 +137,16 @@ def load_config(path: Path) -> Any:
             return None
 
 
+def is_unreadable_config(path: Path) -> bool:
+    """True if a config has content but does not parse, so nothing in it was checked."""
+    try:
+        with path.open("rb") as fh:
+            empty = not fh.read(MAX_CONFIG_BYTES).strip(b"\xef\xbb\xbf \t\r\n")
+    except OSError:
+        return True
+    return not empty and load_config(path) is None
+
+
 # --------------------------------------------------------------------------- #
 # MCP config dialects → MCPServerEntry
 # --------------------------------------------------------------------------- #

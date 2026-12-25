@@ -85,7 +85,7 @@ loudly at load time (`bartizan rules lint`).
 ## Signal catalog
 
 Analyzers are pure functions that inspect an artifact and emit `Signal` records; rules turn
-those into findings. To add a detector for an existing behaviour, match one of these. To
+those into findings. To add a detector for an existing behavior, match one of these. To
 detect something new, add an analyzer that emits a new signal (see below).
 
 ### Model signals (`target: model`)

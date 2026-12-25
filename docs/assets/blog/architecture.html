@@ -14,10 +14,12 @@ p.lead{color:#9fb0d3;font-size:17px;margin-top:6px}
 .chip{background:#16223b;border:1px solid #2a4371;border-radius:999px;padding:6px 14px;font-size:14px;color:#c6d4f0}
 .flow{margin-top:20px;display:flex;align-items:center;gap:12px;font-size:16px;color:#b9c7e6}
 .box{background:#0f2a22;border:1px solid #1f6b54;color:#a7f3d0;border-radius:10px;padding:10px 14px;font-weight:600}
+.obs{margin-top:20px;background:#1d1a10;border:1px solid #7a5b16;border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:18px;font-size:15.5px;color:#eadfbf}
+.obs b{font-size:20px;color:#fde68a;white-space:nowrap}
 .arrow{color:#5eead4;font-size:22px}
 </style></head><body>
 <h2>🛡️ Hornwork: one engine, three questions about your AI agent</h2>
-<p class="lead">Models, skills, hooks and configs are only read, never executed. Live MCP inspection is opt-in.</p>
+<p class="lead">Models, skills, hooks and configs are only read, never executed. Starting an MCP server is always opt-in.</p>
 <div class="inputs">
 <span class="chip">🧠 model files (pickle, safetensors, GGUF, ONNX, Keras…)</span><span class="chip">🔌 MCP servers &amp; tool specs</span>
 <span class="chip">📜 skills, CLAUDE.md, AGENTS.md, .cursorrules</span><span class="chip">⚙️ hooks &amp; permission settings</span>
@@ -25,14 +27,15 @@ p.lead{color:#9fb0d3;font-size:17px;margin-top:6px}
 </div>
 <div class="grid">
 <div class="col"><h3>🔒 Bartizan</h3><div class="q">“Is this part malicious or unsafe?”</div>
-<ul><li>Pickle code execution, by opcode, not by loading</li><li>Evasions: compression, base64, disguised extensions</li><li>MCP tool poisoning &amp; hidden unicode</li><li>Skills &amp; instruction files: injection, exfil, persistence</li><li>Repo hooks, permission bypass, endpoint hijack</li></ul>
+<ul><li>Pickle code execution, by opcode, not by loading</li><li>Evasions: compression, base64, disguised extensions</li><li>MCP tool poisoning &amp; hidden unicode</li><li>Skills &amp; instruction files: injection, exfil, persistence</li><li>Repo hooks, permission bypass, endpoint hijack</li><li><b>MCP server code: says vs does</b></li></ul>
 <div class="codes">M1–M7 · P1–P9 · S1–S8</div></div>
 <div class="col"><h3>⚖️ Keepward</h3><div class="q">“Does the assembled agent have too much power?”</div>
-<ul><li>Capability graph across every tool</li><li>Toxic flows: untrusted input → secrets → egress</li><li>Missing human gates, unsandboxed exec</li><li>Agency score 0–100</li><li><b>Rewrites the agent to least privilege</b></li></ul>
+<ul><li>Capability graph across every tool</li><li>Toxic flows: untrusted input → secrets → egress</li><li>Missing human gates, unsandboxed exec</li><li>Agency score 0–100</li><li>Reads tool abilities from server code</li><li><b>Rewrites the agent to least privilege</b></li></ul>
 <div class="codes">A1–A10</div></div>
 <div class="col"><h3>📋 Muniment</h3><div class="q">“What is my AI system made of — and is it governable?”</div>
-<ul><li>AI-BOM: models, datasets, MCP, skills, prompts, deps</li><li>CycloneDX 1.5 + SPDX 2.3 (schema-valid)</li><li>Live OSV vulnerability lookup</li><li>NIST AI RMF + EU AI Act mapping</li><li>Folds in Bartizan &amp; Keepward findings</li></ul>
+<ul><li>AI-BOM: models, datasets, MCP, skills, prompts, deps</li><li>CycloneDX 1.6 + SPDX 2.3 (schema-valid)</li><li>Live OSV vulnerability lookup</li><li>NIST AI RMF + EU AI Act mapping</li><li>Folds in Bartizan &amp; Keepward findings</li><li>Compares two versions of a system</li></ul>
 <div class="codes">B1–B9</div></div>
 </div>
 <div class="flow"><span>Outputs →</span><span class="box">terminal</span><span class="box">JSON</span><span class="box">HTML</span><span class="box">SARIF (GitHub code scanning)</span><span class="box">hornwork.lock</span><span class="arrow">⟶</span><span>CI gate with <code>--fail-on high</code></span></div>
+<div class="obs"><b>🧪 hornwork observe</b><span>Runs one MCP server in a container with no network, against a fake internet and with planted secrets, and reports what it sends where. Experimental, needs Docker. The server starts only if a probe finds no way out.</span></div>
 </body></html>

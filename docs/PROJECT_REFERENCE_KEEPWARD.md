@@ -184,7 +184,7 @@ so classification improves by adding patterns rather than editing logic. (The le
 Python dict; moving it to a YAML pack loaded like the rule packs — so it can ship through the
 community feed and be extended per project — is tracked as future work.)
 
-Two patterns were narrowed after they proved noisy in practice, and the reasoning generalises:
+Two patterns were narrowed after they proved noisy in practice, and the reasoning generalizes:
 `\bformat\b` classified `format_response` as `DESTRUCTIVE` (hence high-impact, hence a spurious
 missing-gate finding and +10 agency score on a text formatter), and `\bsandbox\b` classified
 "runs in a sandbox" as `CODE_EXEC` — inverted, since the word usually appears because the author is
@@ -209,6 +209,9 @@ verb *and* a domain noun**, or it will fire on ordinary documentation.
   high-impact tools, ungated high-impact actions, exfil paths, and missing limits. Documented formula
   (no black box). Displayed in the report header; great demo headline ("Agency score: 82/100 — HIGH").
 - The score is advisory context, never a substitute for the itemized findings.
+- A tool classified as `UNKNOWN` adds nothing to the score, so silence could look like safety. The result is
+  then `partial`, and `unread` names each such tool. An explicit `capabilities: []` in a manifest means
+  "checked, no such power" and is not reported.
 
 ---
 
@@ -295,6 +298,8 @@ PRs.
   bridge / `--scan-parts`, A9 promoted from advisory to concrete part-level findings.
 - ✅ **v0.4** — optional AI enrichment (`hornwork_core.ai`).
 - ✅ **v0.5** — policy profiles (`strict` / `balanced` / `permissive`), camelCase lexicon fix.
+- ✅ **suite v0.5** — tools and abilities of a local Python server are read from its code
+  (`keepward/servercode.py`), in place of the catalog's guess.
 - ✅ **suite v0.3** — **MCP server catalog** (`keepward/catalog.py`): capabilities of well-known
   servers inferred from the launch line, so toxic flows (A2) and missing gates (A3) surface from a
   `.mcp.json` alone; the MCP importer reads **every client dialect** via `hornwork_core.clients`

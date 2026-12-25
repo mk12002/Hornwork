@@ -1,11 +1,14 @@
 # Taxonomy
 
-**43 categories** across five families, **110 shipped rules** (Bartizan 92, Keepward 12,
+**43 categories** across five families, **115 shipped rules** (Bartizan 97, Keepward 12,
 Muniment 6). Every finding maps to
 exactly one category, and every category cites an external standard.
 
 `bartizan rules list` prints every detection the tool performs — auditability is a
 product feature, not an afterthought.
+
+OWASP references are to the **2025** edition of the LLM Top 10, and name the year. The 2026 edition
+uses the same numbers for other risks: `LLM03` was *Supply Chain* in 2025 and is *Excessive Agency* in 2026.
 
 ## Bartizan — model risks (M1–M7)
 
@@ -64,6 +67,10 @@ MCP client configs reuse the MCP codes for the same risks seen from the launch l
 credentials), **P7** (unpinned packages/images; lockfile drift from `bartizan lock --verify`),
 **P8** (plaintext remote servers).
 
+The Python code behind a local MCP server is read as well: private data that reaches the network, a credential
+file the description does not mention, and a fixed blind copy are **S4**; running a downloaded or packed payload is
+**S3**.
+
 **S6 is scope-aware.** Signals carry `project:` or `user:`. A permission bypass, hook, or
 endpoint override shipped *in a repository* applies to everyone who opens it and is HIGH; the
 same setting in your own user settings is a choice and is MEDIUM (or not reported).
@@ -97,7 +104,7 @@ rather than text heuristics, so they cannot be evaded by rewording a tool descri
 |---|---|---|---|
 | **B1** | Undeclared / unpinned component | MEDIUM | `SLSA` |
 | **B2** | Missing provenance | MEDIUM | `NIST-AI-RMF`, `SLSA` |
-| **B3** | License risk | MEDIUM | SPDX licence list |
+| **B3** | License risk | MEDIUM | SPDX license list |
 | **B4** | Known-vulnerable dependency | *from advisory* | `OSV` |
 | **B5** | High-risk component (from Bartizan/Keepward) | *inherited* | `OWASP:LLM03:2025` |
 | **B6** | Dataset governance gap | MEDIUM | `NIST-AI-RMF` |

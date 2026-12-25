@@ -51,6 +51,7 @@ flowchart LR
     parts -.scanned by.-> AL[Bartizan<br/>M1–M7 · P1–P9 · S1–S8]
     assembly -.scanned by.-> WD[Keepward<br/>A1–A10]
     system -.inventoried by.-> MF[Muniment<br/>B1–B9 + AI-BOM]
+    S -.run by.-> OB[hornwork observe<br/>sealed sandbox]
 
     AL --> MF
     WD --> MF
@@ -89,8 +90,9 @@ muniment scan ./project --scan-risk --govern
 
     - **19 real public HuggingFace models** scanned — 100% had a supply-chain finding,
       100% published **no hashes** to verify integrity.
-    - A **14-payload adversarial suite** of evasive-but-benign pickles: Bartizan catches
-      **14/14**, where picklescan gets 11, modelscan 9, fickling 9.
+    - An **18-file evasion suite** of harmless pickles, made by this project: Bartizan catches
+      **18/18**, picklescan 1.0.5 gets 12, modelscan 0.8.8 and fickling 0.1.13 get 9. It has not
+      been tested independently.
     - On **18 benign models** all four scanners report **0/18** false alarms. *That* is
       the number that matters — catching attacks is easy if you cry wolf.
 
@@ -116,3 +118,5 @@ muniment scan ./project --scan-risk --govern
 - Adding it to a pipeline → [CI integration](guides/ci.md)
 - Want to understand the design → [Architecture](architecture.md)
 - Evaluating the security posture → [Threat model](threat-model.md)
+
+Created and maintained by [Mohit Kumar](https://github.com/mk12002) (ORCID [0009-0001-6632-4193](https://orcid.org/0009-0001-6632-4193)).

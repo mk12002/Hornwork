@@ -29,7 +29,7 @@ inputs:
     default: "high"
   version:
     description: >-
-      Optional pip version specifier for Bartizan (e.g. '==0.4.0'). When empty, the
+      Optional pip version specifier for Bartizan (e.g. '==0.5.0'). When empty, the
       action installs Bartizan from its own checked-out source.
     required: false
     default: ""
@@ -62,7 +62,7 @@ runs:
         if [ -n "$BARTIZAN_VERSION_SPEC" ]; then
           # Only a bare PEP 440 specifier is accepted — no extras, URLs, or options.
           if ! printf '%s' "$BARTIZAN_VERSION_SPEC" | grep -Eq '^(==|>=|<=|~=|!=|>|<)[0-9A-Za-z.*+!-]+$'; then
-            echo "::error::invalid 'version' input: expected a specifier like '==0.4.0'"
+            echo "::error::invalid 'version' input: expected a specifier like '==0.5.0'"
             exit 2
           fi
           # Pinned release from PyPI. (Before 0.3.0 this tool was "Airlock"; the bare

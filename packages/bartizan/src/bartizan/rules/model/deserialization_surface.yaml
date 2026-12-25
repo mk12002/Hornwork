@@ -31,22 +31,40 @@ rules:
       Treat the artifact as untrusted; inspect resolved callables and prefer safetensors.
     references: ["CWE-502"]
 
+  - id: M2-scan-incomplete
+    category: M2
+    title: "Part of this pickle could not be checked"
+    severity: high
+    confidence: high
+    match:
+      signal: pickle.incomplete
+      predicate: non_empty
+    rationale: >-
+      Reading stopped before the end: the file is damaged, too large, or packed in an
+      unsupported way. Python runs a
+      pickle up to the point where it breaks, so the rest of the file may still matter.
+      Missing findings for this file do not mean that it is safe.
+    remediation: >-
+      Do not load this file on the strength of this scan. Get a safetensors version, or
+      raise the BARTIZAN_LIMIT_* setting named in the documentation if a limit was reached.
+    references: ["CWE-502"]
+
   - id: M3-unexpected-pickle-import
     category: M3
-    title: "Pickle imports from a module outside the ML allowlist"
+    title: "Pickle imports something outside the ML allowlist"
     severity: medium
     confidence: medium
     match:
       signal: pickle.unexpected_module
       predicate: non_empty
     rationale: >-
-      In allowlist (strict) mode, any callable a pickle imports from a module outside
-      the expected ML set (torch, numpy, collections, …) is surfaced. This catches
+      In allowlist (strict) mode, every function or class that ordinary saved models do
+      not refer to is reported, also from trusted modules such as builtins. This catches
       novel or obfuscated malicious imports a denylist has never seen — the inverse of
       only blocking known-bad names.
     remediation: >-
-      Review each unexpected import. A benign tensor pickle should only reference
-      torch/numpy/collections; anything else warrants scrutiny before loading.
+      Review each unexpected import. A tensor pickle refers to a short list of
+      torch, numpy and collections names; anything else warrants scrutiny before loading.
     references: ["CWE-502", "OWASP:LLM03:2025"]
 
   - id: M4-pickle-without-safetensors

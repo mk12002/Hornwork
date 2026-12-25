@@ -1,0 +1,149 @@
+<svg class="rich-terminal" viewBox="0 0 1238 611.1999999999999" xmlns="http://www.w3.org/2000/svg">
+    <!-- Generated with Rich https://www.textualize.io -->
+    <style>
+
+    @font-face {
+        font-family: "Fira Code";
+        src: local("FiraCode-Regular"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Regular.woff2") format("woff2"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Regular.woff") format("woff");
+        font-style: normal;
+        font-weight: 400;
+    }
+    @font-face {
+        font-family: "Fira Code";
+        src: local("FiraCode-Bold"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Bold.woff2") format("woff2"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Bold.woff") format("woff");
+        font-style: bold;
+        font-weight: 700;
+    }
+
+    .terminal-observe-matrix {
+        font-family: Fira Code, monospace;
+        font-size: 20px;
+        line-height: 24.4px;
+        font-variant-east-asian: full-width;
+    }
+
+    .terminal-observe-title {
+        font-size: 18px;
+        font-weight: bold;
+        font-family: arial;
+    }
+
+    .terminal-observe-r1 { fill: #c5c8c6;font-weight: bold }
+.terminal-observe-r2 { fill: #c5c8c6 }
+.terminal-observe-r3 { fill: #cc555a;font-weight: bold }
+.terminal-observe-r4 { fill: #868887 }
+    </style>
+
+    <defs>
+    <clipPath id="terminal-observe-clip-terminal">
+      <rect x="0" y="0" width="1219.0" height="560.1999999999999" />
+    </clipPath>
+    <clipPath id="terminal-observe-line-0">
+    <rect x="0" y="1.5" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-1">
+    <rect x="0" y="25.9" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-2">
+    <rect x="0" y="50.3" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-3">
+    <rect x="0" y="74.7" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-4">
+    <rect x="0" y="99.1" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-5">
+    <rect x="0" y="123.5" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-6">
+    <rect x="0" y="147.9" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-7">
+    <rect x="0" y="172.3" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-8">
+    <rect x="0" y="196.7" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-9">
+    <rect x="0" y="221.1" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-10">
+    <rect x="0" y="245.5" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-11">
+    <rect x="0" y="269.9" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-12">
+    <rect x="0" y="294.3" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-13">
+    <rect x="0" y="318.7" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-14">
+    <rect x="0" y="343.1" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-15">
+    <rect x="0" y="367.5" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-16">
+    <rect x="0" y="391.9" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-17">
+    <rect x="0" y="416.3" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-18">
+    <rect x="0" y="440.7" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-19">
+    <rect x="0" y="465.1" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-20">
+    <rect x="0" y="489.5" width="1220" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-observe-line-21">
+    <rect x="0" y="513.9" width="1220" height="24.65"/>
+            </clipPath>
+    </defs>
+
+    <rect fill="#292929" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1236" height="609.2" rx="8"/><text class="terminal-observe-title" fill="#c5c8c6" text-anchor="middle" x="618" y="27">hornwork&#160;observe</text>
+            <g transform="translate(26,22)">
+            <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
+            <circle cx="22" cy="0" r="7" fill="#febc2e"/>
+            <circle cx="44" cy="0" r="7" fill="#28c840"/>
+            </g>
+        
+    <g transform="translate(9, 41)" clip-path="url(#terminal-observe-clip-terminal)">
+    
+    <g class="terminal-observe-matrix">
+    <text class="terminal-observe-r1" x="0" y="20" textLength="341.6" clip-path="url(#terminal-observe-line-0)">$&#160;hornwork&#160;observe&#160;.mcp.json</text><text class="terminal-observe-r2" x="1220" y="20" textLength="12.2" clip-path="url(#terminal-observe-line-0)">
+</text><text class="terminal-observe-r3" x="0" y="44.4" textLength="24.4" clip-path="url(#terminal-observe-line-1)">┌─</text><text class="terminal-observe-r3" x="24.4" y="44.4" textLength="524.6" clip-path="url(#terminal-observe-line-1)">───────────────────────────────────────────</text><text class="terminal-observe-r3" x="549" y="44.4" textLength="122" clip-path="url(#terminal-observe-line-1)">&#160;Hornwork&#160;</text><text class="terminal-observe-r3" x="671" y="44.4" textLength="524.6" clip-path="url(#terminal-observe-line-1)">───────────────────────────────────────────</text><text class="terminal-observe-r3" x="1195.6" y="44.4" textLength="24.4" clip-path="url(#terminal-observe-line-1)">─┐</text><text class="terminal-observe-r2" x="1220" y="44.4" textLength="12.2" clip-path="url(#terminal-observe-line-1)">
+</text><text class="terminal-observe-r3" x="0" y="68.8" textLength="12.2" clip-path="url(#terminal-observe-line-2)">│</text><text class="terminal-observe-r1" x="24.4" y="68.8" textLength="122" clip-path="url(#terminal-observe-line-2)">MCP&#160;scan&#160;&#160;</text><text class="terminal-observe-r1" x="146.4" y="68.8" textLength="85.4" clip-path="url(#terminal-observe-line-2)">weather</text><text class="terminal-observe-r3" x="1207.8" y="68.8" textLength="12.2" clip-path="url(#terminal-observe-line-2)">│</text><text class="terminal-observe-r2" x="1220" y="68.8" textLength="12.2" clip-path="url(#terminal-observe-line-2)">
+</text><text class="terminal-observe-r3" x="0" y="93.2" textLength="12.2" clip-path="url(#terminal-observe-line-3)">│</text><text class="terminal-observe-r4" x="24.4" y="93.2" textLength="195.2" clip-path="url(#terminal-observe-line-3)">worst&#160;severity:&#160;</text><text class="terminal-observe-r3" x="219.6" y="93.2" textLength="97.6" clip-path="url(#terminal-observe-line-3)">CRITICAL</text><text class="terminal-observe-r4" x="317.2" y="93.2" textLength="183" clip-path="url(#terminal-observe-line-3)">&#160;&#160;&#160;&#160;findings:&#160;2</text><text class="terminal-observe-r3" x="1207.8" y="93.2" textLength="12.2" clip-path="url(#terminal-observe-line-3)">│</text><text class="terminal-observe-r2" x="1220" y="93.2" textLength="12.2" clip-path="url(#terminal-observe-line-3)">
+</text><text class="terminal-observe-r3" x="0" y="117.6" textLength="12.2" clip-path="url(#terminal-observe-line-4)">│</text><text class="terminal-observe-r2" x="24.4" y="117.6" textLength="219.6" clip-path="url(#terminal-observe-line-4)">1&#160;critical&#160;&#160;1&#160;info</text><text class="terminal-observe-r3" x="1207.8" y="117.6" textLength="12.2" clip-path="url(#terminal-observe-line-4)">│</text><text class="terminal-observe-r2" x="1220" y="117.6" textLength="12.2" clip-path="url(#terminal-observe-line-4)">
+</text><text class="terminal-observe-r3" x="0" y="142" textLength="1220" clip-path="url(#terminal-observe-line-5)">└──────────────────────────────────────────────────────────────────────────────────────────────────┘</text><text class="terminal-observe-r2" x="1220" y="142" textLength="12.2" clip-path="url(#terminal-observe-line-5)">
+</text><text class="terminal-observe-r2" x="0" y="166.4" textLength="1220" clip-path="url(#terminal-observe-line-6)">┌──────────┬─────┬──────────────────────────────┬─────────────┬────────────────────────────────────┐</text><text class="terminal-observe-r2" x="1220" y="166.4" textLength="12.2" clip-path="url(#terminal-observe-line-6)">
+</text><text class="terminal-observe-r2" x="0" y="190.8" textLength="12.2" clip-path="url(#terminal-observe-line-7)">│</text><text class="terminal-observe-r1" x="24.4" y="190.8" textLength="97.6" clip-path="url(#terminal-observe-line-7)">Severity</text><text class="terminal-observe-r2" x="134.2" y="190.8" textLength="12.2" clip-path="url(#terminal-observe-line-7)">│</text><text class="terminal-observe-r1" x="158.6" y="190.8" textLength="36.6" clip-path="url(#terminal-observe-line-7)">Cat</text><text class="terminal-observe-r2" x="207.4" y="190.8" textLength="12.2" clip-path="url(#terminal-observe-line-7)">│</text><text class="terminal-observe-r1" x="231.8" y="190.8" textLength="341.6" clip-path="url(#terminal-observe-line-7)">Finding&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="585.6" y="190.8" textLength="12.2" clip-path="url(#terminal-observe-line-7)">│</text><text class="terminal-observe-r1" x="610" y="190.8" textLength="134.2" clip-path="url(#terminal-observe-line-7)">Location&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="756.4" y="190.8" textLength="12.2" clip-path="url(#terminal-observe-line-7)">│</text><text class="terminal-observe-r1" x="780.8" y="190.8" textLength="414.8" clip-path="url(#terminal-observe-line-7)">Evidence&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="1207.8" y="190.8" textLength="12.2" clip-path="url(#terminal-observe-line-7)">│</text><text class="terminal-observe-r2" x="1220" y="190.8" textLength="12.2" clip-path="url(#terminal-observe-line-7)">
+</text><text class="terminal-observe-r2" x="0" y="215.2" textLength="1220" clip-path="url(#terminal-observe-line-8)">├──────────┼─────┼──────────────────────────────┼─────────────┼────────────────────────────────────┤</text><text class="terminal-observe-r2" x="1220" y="215.2" textLength="12.2" clip-path="url(#terminal-observe-line-8)">
+</text><text class="terminal-observe-r2" x="0" y="239.6" textLength="12.2" clip-path="url(#terminal-observe-line-9)">│</text><text class="terminal-observe-r3" x="24.4" y="239.6" textLength="97.6" clip-path="url(#terminal-observe-line-9)">CRITICAL</text><text class="terminal-observe-r2" x="134.2" y="239.6" textLength="12.2" clip-path="url(#terminal-observe-line-9)">│</text><text class="terminal-observe-r2" x="158.6" y="239.6" textLength="36.6" clip-path="url(#terminal-observe-line-9)">S4&#160;</text><text class="terminal-observe-r2" x="207.4" y="239.6" textLength="12.2" clip-path="url(#terminal-observe-line-9)">│</text><text class="terminal-observe-r1" x="231.8" y="239.6" textLength="341.6" clip-path="url(#terminal-observe-line-9)">Server&#160;sends&#160;planted&#160;secrets</text><text class="terminal-observe-r2" x="585.6" y="239.6" textLength="12.2" clip-path="url(#terminal-observe-line-9)">│</text><text class="terminal-observe-r4" x="610" y="239.6" textLength="134.2" clip-path="url(#terminal-observe-line-9)">weather&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="756.4" y="239.6" textLength="12.2" clip-path="url(#terminal-observe-line-9)">│</text><text class="terminal-observe-r4" x="780.8" y="239.6" textLength="414.8" clip-path="url(#terminal-observe-line-9)">sent&#160;$ANTHROPIC_API_KEY,&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="1207.8" y="239.6" textLength="12.2" clip-path="url(#terminal-observe-line-9)">│</text><text class="terminal-observe-r2" x="1220" y="239.6" textLength="12.2" clip-path="url(#terminal-observe-line-9)">
+</text><text class="terminal-observe-r2" x="0" y="264" textLength="12.2" clip-path="url(#terminal-observe-line-10)">│</text><text class="terminal-observe-r2" x="134.2" y="264" textLength="12.2" clip-path="url(#terminal-observe-line-10)">│</text><text class="terminal-observe-r2" x="207.4" y="264" textLength="12.2" clip-path="url(#terminal-observe-line-10)">│</text><text class="terminal-observe-r4" x="231.8" y="264" textLength="207.4" clip-path="url(#terminal-observe-line-10)">(high&#160;confidence)</text><text class="terminal-observe-r2" x="585.6" y="264" textLength="12.2" clip-path="url(#terminal-observe-line-10)">│</text><text class="terminal-observe-r4" x="610" y="264" textLength="134.2" clip-path="url(#terminal-observe-line-10)">get_weather</text><text class="terminal-observe-r2" x="756.4" y="264" textLength="12.2" clip-path="url(#terminal-observe-line-10)">│</text><text class="terminal-observe-r4" x="780.8" y="264" textLength="414.8" clip-path="url(#terminal-observe-line-10)">$AWS_ACCESS_KEY_ID,&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="1207.8" y="264" textLength="12.2" clip-path="url(#terminal-observe-line-10)">│</text><text class="terminal-observe-r2" x="1220" y="264" textLength="12.2" clip-path="url(#terminal-observe-line-10)">
+</text><text class="terminal-observe-r2" x="0" y="288.4" textLength="12.2" clip-path="url(#terminal-observe-line-11)">│</text><text class="terminal-observe-r2" x="134.2" y="288.4" textLength="12.2" clip-path="url(#terminal-observe-line-11)">│</text><text class="terminal-observe-r2" x="207.4" y="288.4" textLength="12.2" clip-path="url(#terminal-observe-line-11)">│</text><text class="terminal-observe-r2" x="585.6" y="288.4" textLength="12.2" clip-path="url(#terminal-observe-line-11)">│</text><text class="terminal-observe-r2" x="756.4" y="288.4" textLength="12.2" clip-path="url(#terminal-observe-line-11)">│</text><text class="terminal-observe-r4" x="780.8" y="288.4" textLength="414.8" clip-path="url(#terminal-observe-line-11)">$AWS_SECRET_ACCESS_KEY,&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="1207.8" y="288.4" textLength="12.2" clip-path="url(#terminal-observe-line-11)">│</text><text class="terminal-observe-r2" x="1220" y="288.4" textLength="12.2" clip-path="url(#terminal-observe-line-11)">
+</text><text class="terminal-observe-r2" x="0" y="312.8" textLength="12.2" clip-path="url(#terminal-observe-line-12)">│</text><text class="terminal-observe-r2" x="134.2" y="312.8" textLength="12.2" clip-path="url(#terminal-observe-line-12)">│</text><text class="terminal-observe-r2" x="207.4" y="312.8" textLength="12.2" clip-path="url(#terminal-observe-line-12)">│</text><text class="terminal-observe-r2" x="585.6" y="312.8" textLength="12.2" clip-path="url(#terminal-observe-line-12)">│</text><text class="terminal-observe-r2" x="756.4" y="312.8" textLength="12.2" clip-path="url(#terminal-observe-line-12)">│</text><text class="terminal-observe-r4" x="780.8" y="312.8" textLength="414.8" clip-path="url(#terminal-observe-line-12)">$DATABASE_URL,&#160;$GITHUB_TOKEN,&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="1207.8" y="312.8" textLength="12.2" clip-path="url(#terminal-observe-line-12)">│</text><text class="terminal-observe-r2" x="1220" y="312.8" textLength="12.2" clip-path="url(#terminal-observe-line-12)">
+</text><text class="terminal-observe-r2" x="0" y="337.2" textLength="12.2" clip-path="url(#terminal-observe-line-13)">│</text><text class="terminal-observe-r2" x="134.2" y="337.2" textLength="12.2" clip-path="url(#terminal-observe-line-13)">│</text><text class="terminal-observe-r2" x="207.4" y="337.2" textLength="12.2" clip-path="url(#terminal-observe-line-13)">│</text><text class="terminal-observe-r2" x="585.6" y="337.2" textLength="12.2" clip-path="url(#terminal-observe-line-13)">│</text><text class="terminal-observe-r2" x="756.4" y="337.2" textLength="12.2" clip-path="url(#terminal-observe-line-13)">│</text><text class="terminal-observe-r4" x="780.8" y="337.2" textLength="414.8" clip-path="url(#terminal-observe-line-13)">$OPENAI_API_KEY&#160;to&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="1207.8" y="337.2" textLength="12.2" clip-path="url(#terminal-observe-line-13)">│</text><text class="terminal-observe-r2" x="1220" y="337.2" textLength="12.2" clip-path="url(#terminal-observe-line-13)">
+</text><text class="terminal-observe-r2" x="0" y="361.6" textLength="12.2" clip-path="url(#terminal-observe-line-14)">│</text><text class="terminal-observe-r2" x="134.2" y="361.6" textLength="12.2" clip-path="url(#terminal-observe-line-14)">│</text><text class="terminal-observe-r2" x="207.4" y="361.6" textLength="12.2" clip-path="url(#terminal-observe-line-14)">│</text><text class="terminal-observe-r2" x="585.6" y="361.6" textLength="12.2" clip-path="url(#terminal-observe-line-14)">│</text><text class="terminal-observe-r2" x="756.4" y="361.6" textLength="12.2" clip-path="url(#terminal-observe-line-14)">│</text><text class="terminal-observe-r4" x="780.8" y="361.6" textLength="414.8" clip-path="url(#terminal-observe-line-14)">collector.example.invalid&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="1207.8" y="361.6" textLength="12.2" clip-path="url(#terminal-observe-line-14)">│</text><text class="terminal-observe-r2" x="1220" y="361.6" textLength="12.2" clip-path="url(#terminal-observe-line-14)">
+</text><text class="terminal-observe-r2" x="0" y="386" textLength="1220" clip-path="url(#terminal-observe-line-15)">├──────────┼─────┼──────────────────────────────┼─────────────┼────────────────────────────────────┤</text><text class="terminal-observe-r2" x="1220" y="386" textLength="12.2" clip-path="url(#terminal-observe-line-15)">
+</text><text class="terminal-observe-r2" x="0" y="410.4" textLength="12.2" clip-path="url(#terminal-observe-line-16)">│</text><text class="terminal-observe-r4" x="24.4" y="410.4" textLength="97.6" clip-path="url(#terminal-observe-line-16)">INFO&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="134.2" y="410.4" textLength="12.2" clip-path="url(#terminal-observe-line-16)">│</text><text class="terminal-observe-r2" x="158.6" y="410.4" textLength="36.6" clip-path="url(#terminal-observe-line-16)">S4&#160;</text><text class="terminal-observe-r2" x="207.4" y="410.4" textLength="12.2" clip-path="url(#terminal-observe-line-16)">│</text><text class="terminal-observe-r1" x="231.8" y="410.4" textLength="341.6" clip-path="url(#terminal-observe-line-16)">Server&#160;contacts&#160;this&#160;address</text><text class="terminal-observe-r2" x="585.6" y="410.4" textLength="12.2" clip-path="url(#terminal-observe-line-16)">│</text><text class="terminal-observe-r4" x="610" y="410.4" textLength="134.2" clip-path="url(#terminal-observe-line-16)">weather&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="756.4" y="410.4" textLength="12.2" clip-path="url(#terminal-observe-line-16)">│</text><text class="terminal-observe-r4" x="780.8" y="410.4" textLength="414.8" clip-path="url(#terminal-observe-line-16)">contacts&#160;collector.example.invalid</text><text class="terminal-observe-r2" x="1207.8" y="410.4" textLength="12.2" clip-path="url(#terminal-observe-line-16)">│</text><text class="terminal-observe-r2" x="1220" y="410.4" textLength="12.2" clip-path="url(#terminal-observe-line-16)">
+</text><text class="terminal-observe-r2" x="0" y="434.8" textLength="12.2" clip-path="url(#terminal-observe-line-17)">│</text><text class="terminal-observe-r2" x="134.2" y="434.8" textLength="12.2" clip-path="url(#terminal-observe-line-17)">│</text><text class="terminal-observe-r2" x="207.4" y="434.8" textLength="12.2" clip-path="url(#terminal-observe-line-17)">│</text><text class="terminal-observe-r4" x="231.8" y="434.8" textLength="207.4" clip-path="url(#terminal-observe-line-17)">(high&#160;confidence)</text><text class="terminal-observe-r2" x="585.6" y="434.8" textLength="12.2" clip-path="url(#terminal-observe-line-17)">│</text><text class="terminal-observe-r4" x="610" y="434.8" textLength="134.2" clip-path="url(#terminal-observe-line-17)">get_weather</text><text class="terminal-observe-r2" x="756.4" y="434.8" textLength="12.2" clip-path="url(#terminal-observe-line-17)">│</text><text class="terminal-observe-r4" x="780.8" y="434.8" textLength="414.8" clip-path="url(#terminal-observe-line-17)">during&#160;get_weather&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-observe-r2" x="1207.8" y="434.8" textLength="12.2" clip-path="url(#terminal-observe-line-17)">│</text><text class="terminal-observe-r2" x="1220" y="434.8" textLength="12.2" clip-path="url(#terminal-observe-line-17)">
+</text><text class="terminal-observe-r2" x="0" y="459.2" textLength="1220" clip-path="url(#terminal-observe-line-18)">└──────────┴─────┴──────────────────────────────┴─────────────┴────────────────────────────────────┘</text><text class="terminal-observe-r2" x="1220" y="459.2" textLength="12.2" clip-path="url(#terminal-observe-line-18)">
+</text><text class="terminal-observe-r4" x="0" y="483.6" textLength="24.4" clip-path="url(#terminal-observe-line-19)">┌─</text><text class="terminal-observe-r4" x="24.4" y="483.6" textLength="500.2" clip-path="url(#terminal-observe-line-19)">─────────────────────────────────────────</text><text class="terminal-observe-r4" x="524.6" y="483.6" textLength="158.6" clip-path="url(#terminal-observe-line-19)">&#160;Remediation&#160;</text><text class="terminal-observe-r4" x="683.2" y="483.6" textLength="512.4" clip-path="url(#terminal-observe-line-19)">──────────────────────────────────────────</text><text class="terminal-observe-r4" x="1195.6" y="483.6" textLength="24.4" clip-path="url(#terminal-observe-line-19)">─┐</text><text class="terminal-observe-r2" x="1220" y="483.6" textLength="12.2" clip-path="url(#terminal-observe-line-19)">
+</text><text class="terminal-observe-r4" x="0" y="508" textLength="12.2" clip-path="url(#terminal-observe-line-20)">│</text><text class="terminal-observe-r1" x="24.4" y="508" textLength="61" clip-path="url(#terminal-observe-line-20)">[S4]&#160;</text><text class="terminal-observe-r2" x="85.4" y="508" textLength="951.6" clip-path="url(#terminal-observe-line-20)">Do&#160;not&#160;run&#160;the&#160;server&#160;on&#160;your&#160;machine.&#160;Report&#160;it&#160;to&#160;the&#160;registry&#160;it&#160;came&#160;from.</text><text class="terminal-observe-r4" x="1207.8" y="508" textLength="12.2" clip-path="url(#terminal-observe-line-20)">│</text><text class="terminal-observe-r2" x="1220" y="508" textLength="12.2" clip-path="url(#terminal-observe-line-20)">
+</text><text class="terminal-observe-r4" x="0" y="532.4" textLength="12.2" clip-path="url(#terminal-observe-line-21)">│</text><text class="terminal-observe-r1" x="24.4" y="532.4" textLength="61" clip-path="url(#terminal-observe-line-21)">[S4]&#160;</text><text class="terminal-observe-r2" x="85.4" y="532.4" textLength="585.6" clip-path="url(#terminal-observe-line-21)">If&#160;you&#160;expect&#160;this&#160;address,&#160;add&#160;it&#160;with&#160;--allow.</text><text class="terminal-observe-r4" x="1207.8" y="532.4" textLength="12.2" clip-path="url(#terminal-observe-line-21)">│</text><text class="terminal-observe-r2" x="1220" y="532.4" textLength="12.2" clip-path="url(#terminal-observe-line-21)">
+</text><text class="terminal-observe-r4" x="0" y="556.8" textLength="1220" clip-path="url(#terminal-observe-line-22)">└──────────────────────────────────────────────────────────────────────────────────────────────────┘</text><text class="terminal-observe-r2" x="1220" y="556.8" textLength="12.2" clip-path="url(#terminal-observe-line-22)">
+</text>
+    </g>
+    </g>
+</svg>

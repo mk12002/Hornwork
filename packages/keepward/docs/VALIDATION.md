@@ -154,6 +154,6 @@ decision.**
   study over public agent configurations is the outstanding work, and it is what would turn
   these into population statistics.
 - **n is small everywhere.** Seven variants, seven benign agents, seven fixtures. These are
-  designed cases that bound behaviour, not samples that estimate it.
+  designed cases that bound behavior, not samples that estimate it.
 - **Nothing here executes.** Every "capability" is an inert string in a config; the
   LangChain encoding is parsed statically and never imported.

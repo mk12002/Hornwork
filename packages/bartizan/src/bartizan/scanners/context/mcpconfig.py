@@ -97,6 +97,15 @@ def _is_pinned(runner: str, spec: str) -> bool:
     return bool(re.match(r"^\d", version))
 
 
+def floating_package(entry: MCPServerEntry) -> str | None:
+    """The package or image a server launches without an exact version, if it does."""
+    spec = _package_spec(entry)
+    if spec and not _is_pinned(*spec):
+        return spec[1]
+    image = _docker_image(entry)
+    return image if image and not _image_pinned(image) else None
+
+
 def _docker_image(entry: MCPServerEntry) -> str | None:
     if not entry.command or _basename(entry.command) not in {"docker", "podman"}:
         return None

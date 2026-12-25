@@ -17,6 +17,7 @@ from hornwork_core.severity import Severity, worst_of
 
 Confidence = Literal["low", "medium", "high"]
 Source = Literal["rule", "analyzer", "ai"]
+Coverage = Literal["complete", "partial", "none"]
 # Free-form so each tool names its own domain: "model"/"mcp" (Bartizan), "agent"
 # (Keepward), "system" (Muniment).
 TargetType = str
@@ -28,6 +29,9 @@ class Location(BaseModel):
     target: str
     path: str | None = None  # file / tool name / json pointer
     detail: str | None = None  # opcode index, line, member name...
+    # The file this was found in, when ``path`` names something else (a BOM component).
+    # Not part of :func:`finding_key`: it adds no identity, only a place to look.
+    file: str | None = None
 
 
 class Finding(BaseModel):
@@ -65,6 +69,10 @@ class ScanResult(BaseModel):
     suppressed: int = 0
     # Optional 0–100 headline score (e.g. Keepward's agency score); shown in headers.
     score: int | None = None
+    # How much of the target was read. No findings means nothing unless this is "complete".
+    coverage: Coverage = "complete"
+    # What was found and could not be read, for people.
+    unread: list[str] = Field(default_factory=list)
     # Tool-specific structured metadata (e.g. the normalized AgentSpec).
     meta: dict = Field(default_factory=dict)
 
@@ -82,8 +90,24 @@ class ScanResult(BaseModel):
         """Return the highest severity across findings, or INFO if none."""
         return worst_of([f.severity for f in self.findings])
 
-    def exit_code(self, threshold: Severity) -> int:
-        """Return 1 if any finding is at or above ``threshold``, else 0."""
+    def coverage_note(self) -> str:
+        """One sentence on what this result does not cover; empty when complete."""
+        if self.coverage == "complete":
+            return ""
+        shown = "; ".join(self.unread[:5])
+        if len(self.unread) > 5:
+            shown += f"; and {len(self.unread) - 5} more"
+        if self.coverage == "none":
+            return f"Nothing was analyzed: {shown or 'there was nothing here to scan'}."
+        return f"Partial result. Not read: {shown}."
+
+    def exit_code(self, threshold: Severity, *, require_complete: bool = False) -> int:
+        """Return 1 if any finding is at or above ``threshold``, else 0.
+
+        With ``require_complete``, a result that does not cover everything also fails.
+        """
+        if require_complete and self.coverage != "complete":
+            return 1
         return 1 if any(f.severity >= threshold for f in self.findings) else 0
 
     def sorted_findings(self) -> list[Finding]:
@@ -121,6 +145,13 @@ def finding_key(f: Finding) -> FindingKey:
     so including them would add nothing and couple identity to wording.
     """
     return (f.id, f.location.path, f.location.detail, f.evidence)
+
+
+def coverage_of(found: int, unread: list[str]) -> Coverage:
+    """Coverage of a scan that found ``found`` things to read and lists what it could not."""
+    if found == 0 or (len(unread) >= found):
+        return "none"
+    return "partial" if unread else "complete"
 
 
 def dedupe(findings: list[Finding]) -> list[Finding]:

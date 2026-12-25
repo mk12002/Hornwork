@@ -1,4 +1,4 @@
-"""VEX (Vulnerability Exploitability eXchange) output, CycloneDX 1.5 flavor.
+"""VEX (Vulnerability Exploitability eXchange) output, CycloneDX flavor.
 
 A VEX document answers, per vulnerability, *is this product actually affected?* Muniment
 seeds it from the known-vulnerable-dependency findings (B4) it detected — each becomes a
@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import json
 
-from hornwork_core import __version__ as _core_version
 from hornwork_core.findings import Finding, ScanResult
 from hornwork_core.severity import Severity
+
+from muniment.bom.cyclonedx import SPEC_VERSIONS, tool_metadata
 
 # CycloneDX vulnerability rating severity strings.
 _CDX_SEVERITY: dict[Severity, str] = {
@@ -59,21 +60,21 @@ def _vulnerability(finding: Finding) -> dict:
     }
 
 
-def to_vex(result: ScanResult) -> dict:
-    """Build a CycloneDX 1.5 VEX document from a Muniment scan result (B4 findings)."""
+def to_vex(result: ScanResult, spec: str = SPEC_VERSIONS[0]) -> dict:
+    """Build a CycloneDX VEX document from a Muniment scan result (B4 findings)."""
     vulns = [_vulnerability(f) for f in result.findings if f.category == "B4"]
     return {
         "bomFormat": "CycloneDX",
-        "specVersion": "1.5",
+        "specVersion": spec,
         "version": 1,
         "metadata": {
-            "tools": [{"vendor": "Hornwork", "name": "Muniment", "version": _core_version}],
+            "tools": tool_metadata(),
             "component": {"type": "application", "name": result.target, "bom-ref": result.target},
         },
         "vulnerabilities": vulns,
     }
 
 
-def render_vex(result: ScanResult) -> str:
+def render_vex(result: ScanResult, spec: str = SPEC_VERSIONS[0]) -> str:
     """Serialize the VEX document to JSON text (ASCII-safe)."""
-    return json.dumps(to_vex(result), indent=2, ensure_ascii=True)
+    return json.dumps(to_vex(result, spec), indent=2, ensure_ascii=True)

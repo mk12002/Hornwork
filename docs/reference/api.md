@@ -21,8 +21,8 @@ for f in result.sorted_findings():
 raise SystemExit(result.exit_code(Severity.HIGH))   # the CI contract
 ```
 
-`strict=True` enables Fickling-style allowlist mode (higher recall, calibrated for the
-HuggingFace ecosystem):
+`strict=True` enables Fickling-style allowlist mode, which reports every imported name that ordinary
+saved models do not use:
 
 ```python
 ModelScanner(RuleEngine(load_rules()), strict=True)
@@ -131,7 +131,7 @@ result = MunimentScanner(
 ).scan("./project")
 
 bom = AIBOM.model_validate(result.meta["aibom"])
-to_cyclonedx(bom)                      # CycloneDX 1.5 dict
+to_cyclonedx(bom)                      # CycloneDX 1.6 dict; to_cyclonedx(bom, "1.7") for 1.7
 result.meta["governance"]              # NIST AI RMF + EU AI Act status
 result.meta["risk_register"]           # component → risk → severity → action
 ```

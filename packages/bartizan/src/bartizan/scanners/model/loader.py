@@ -17,6 +17,7 @@ _log = get_logger(__name__)
 
 # File-extension groups used across the model analyzers.
 PICKLE_EXTENSIONS = {".bin", ".pt", ".pth", ".ckpt", ".pkl", ".pickle", ".joblib", ".dill"}
+COMPRESSED_EXTENSIONS = {".gz", ".z", ".bz2", ".xz", ".lzma", ".lz4"}
 SAFETENSORS_EXTENSIONS = {".safetensors"}
 # Memory-safe serialization formats (no code execution on load).
 # safetensors, GGUF/GGML (llama.cpp), Flax/JAX msgpack, and PMML (XML) are all
@@ -51,6 +52,8 @@ class ArtifactFile:
 
     @property
     def is_pickle(self) -> bool:
+        if self.suffix in COMPRESSED_EXTENSIONS:  # joblib writes model.pkl.gz
+            return Path(self.path.stem).suffix.lower() in PICKLE_EXTENSIONS
         return self.suffix in PICKLE_EXTENSIONS
 
     @property

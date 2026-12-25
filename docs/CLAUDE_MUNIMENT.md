@@ -70,7 +70,7 @@ muniment/
   cli.py                     # muniment scan <project> [--format ...] [--fail-on ...] [--scan-risk] [--ai]
   bom/
     model.py                 # AIBOM IR: Component, Provenance, License, Relationship (pydantic)
-    cyclonedx.py             # AIBOM → CycloneDX 1.5 JSON (ML/AI components)
+    cyclonedx.py             # AIBOM → CycloneDX 1.6/1.7 JSON (ML/AI components)
     spdx.py                  # AIBOM → SPDX 2.3 JSON (--format spdx)
     diff.py                  # diff_boms: AI-BOM drift (added/removed/changed) → `muniment diff`
     render.py                # human-readable HTML/Markdown BOM (via core report)

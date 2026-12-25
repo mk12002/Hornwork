@@ -94,7 +94,7 @@ agent context files, and agent assemblies, then folds in Bartizan's and Keepward
 NIST AI RMF and EU AI Act controls.
 
 ```bash
-muniment scan ./project --format cyclonedx > bom.json    # CycloneDX 1.5 AI-BOM
+muniment scan ./project --format cyclonedx > bom.json    # CycloneDX 1.6 AI-BOM
 muniment scan ./project --format spdx      > bom.spdx.json
 muniment scan ./project --format md        > governance.md
 ```

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
-from hornwork_core.findings import Finding, Location, ScanResult, dedupe
+from hornwork_core.clients import classify_project_file, is_unreadable_config
+from hornwork_core.findings import Finding, Location, ScanResult, coverage_of, dedupe
 from hornwork_core.rules import RuleEngine
 from hornwork_core.scanner import Scanner
 from hornwork_core.signals import SignalBundle
@@ -72,10 +74,14 @@ class MunimentScanner(Scanner):
             }
             meta["risk_register"] = risk_register(findings, bom)
 
+        unread = _unread(ctx)
+        read = len(bom.components) + len(secrets) + len(unread)
         return ScanResult(
             target=str(root),
             target_type="system",
             tool="muniment",
+            coverage=coverage_of(read, unread),
+            unread=unread,
             findings=dedupe(findings),
             meta=meta,
         )
@@ -103,10 +109,42 @@ def _vuln_findings(vuln_map: dict[str, list[Advisory]]) -> list[Finding]:
     return out
 
 
+def _unread(ctx: DiscoveryContext) -> list[str]:
+    """Files whose kind Muniment reads, that hold something and do not parse."""
+    out: list[str] = []
+    for path in ctx.files:
+        rel = ctx.rel(path)
+        config = classify_project_file(Path(rel)) in {"mcp_config", "agent_settings"}
+        if config or path.name in {"package.json", "pyproject.toml"}:
+            broken = is_unreadable_config(path)
+        elif path.suffix.lower() == ".ipynb":
+            broken = not _is_json(ctx.read_text(path))
+        else:
+            continue
+        if broken:
+            out.append(f"{rel} does not parse")
+    return out
+
+
+def _is_json(text: str) -> bool:
+    if not text.strip():
+        return True
+    try:
+        json.loads(text)
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
 def _attach(findings: list[Finding], bom: AIBOM) -> None:
     keys = {c.key: c for c in bom.components}
     for f in findings:
         component = keys.get(f.location.path or "")
+        if f.location.file is None:
+            file = component.location if component else None
+            if component is None and f.category == "B7":  # a secret is located by its file
+                file = f.location.path
+            f.location = f.location.model_copy(update={"file": file})
         if component is not None and f.id not in component.findings:
             component.findings.append(f.id)
 

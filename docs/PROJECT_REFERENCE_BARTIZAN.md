@@ -275,14 +275,27 @@ loudly at load time (surfaced by `bartizan rules lint`).
   `*.py`), or accept a local dir/file. Emit an inventory of files with sizes/formats. Formats
   understood span pickle-family, safetensors, GGUF/GGML, ONNX, Keras (`.h5`/`.keras`), numpy
   (`.npy`/`.npz`), **TensorFlow SavedModel** (`.pb`), **Flax msgpack**, **PMML**, plus
-  gzip/zlib-compressed and base64-nested pickles.
+  compressed (gzip, zlib, bz2, xz, lzma) and base64-nested pickles.
 - **pickle_scan.py** — for each pickle-family file, run `pickletools.genops` (does **not** execute
   the pickle), collect the sequence of opcodes and the fully-qualified callables referenced by
-  `GLOBAL`/`STACK_GLOBAL`. Emit signals: `pickle.opcodes`, `pickle.imports`, `pickle.has_reduce`.
-  In **allowlist mode** (`--strict` / `strict_allowlist`), any import whose top-level module is outside
-  the ML allowlist (`torch`/`numpy`/`collections`/…) emits `pickle.unexpected_module` → **M3**. This is
+  `GLOBAL`/`STACK_GLOBAL`. Emit signals: `pickle.imports`, `pickle.has_reduce`, `pickle.strings`.
+  A file may hold several pickles: reading goes on after each `STOP`, because PyTorch files from before the
+  zip format hold five, with the model in the fourth. The opcode cap is shared by all of them. Bytes after
+  the last pickle that are no pickle, such as raw tensors, are ignored.
+  When a stream breaks, hits a limit or cannot be unpacked, `pickle.incomplete` → **M2-scan-incomplete**
+  (HIGH) and the result is `partial`. Python runs a pickle up to the break, so calls before it still count,
+  and the rest is searched for function references in their two common byte forms.
+- **pickle_stack.py** — a model of the pickle stack that holds only text, numbers and names, and builds
+  nothing. It tells which two strings a `STACK_GLOBAL` takes, and how many raw bytes follow an array in a
+  joblib file. joblib skips those bytes but plain `pickle.load` would run them, so they are searched too.
+  Allowlist mode, still in `pickle_scan.py`:
+  In **allowlist mode** (`--strict` / `strict_allowlist`), any import that is not on
+  the ML allowlist emits `pickle.unexpected_module` → **M3**. The list holds single functions and narrow
+  families (`torch.*Storage`, `sklearn` classes), never a whole module: trusting all of `builtins` or `numpy`
+  would trust `print` and `numpy.load` too. This is
   the Fickling-style inverse of denylisting: it catches novel callables a denylist has never seen. Off
-  by default (real HF weights import only from `torch`/`collections`, so it is noise-free but opt-in).
+  by default. No false positive on 28 public models, or on files saved by PyTorch 2.16, joblib 1.6,
+  scikit-learn 1.9 and pandas 3.1.
 - **confusion.py** — **format/extension-confusion (M6).** Sniffs magic bytes and flags any file whose
   bytes are a pickle stream but whose extension claims a safe/non-pickle format (`.safetensors`,
   `.gguf`, …) — the scanner-evasion class behind picklescan **CVE-2025-10155**. Emits
@@ -452,7 +465,7 @@ The `ai/` package implements the above with these concrete decisions:
 - **Gate & degradation.** `run_enrichment(result, ai_config, ai_flag, …)` is the only entry point:
   it runs only when `enabled AND --ai`, catches all provider errors (per-call and top-level) to
   degrade to deterministic-only output with a surfaced note, and returns an `EnrichmentOutcome`.
-- **Reporting.** Terminal/HTML/SARIF/JSON all render AI content as clearly-labelled advisory data,
+- **Reporting.** Terminal/HTML/SARIF/JSON all render AI content as clearly-labeled advisory data,
   separate from the authoritative deterministic findings.
 
 ---
@@ -531,6 +544,14 @@ harmless markers. This is a hard rule (see `CLAUDE.md` Principle 1).
 > plus `bartizan scan local` (machine audit) and `bartizan lock` (drift lockfile). See
 > [`docs/guides/context.md`](guides/context.md) and the S-family in
 > [`docs/reference/taxonomy.md`](reference/taxonomy.md).
+>
+> **0.5: server code.** The context scanner also reads the Python code behind local MCP servers
+> (`hornwork_core/servercode/`, shared with Keepward). It is a data-flow analysis over `ast`: every expression has
+> labels for where its data came from (environment, credential file, network, decoded literal, parameter), and a
+> finding needs *private data reaching a network call* or *network data being run*. "Uses the network without saying
+> so" is deliberately not a finding, because most honest tools do. Detection policy stays in
+> `rules/context/server_code.yaml`. Running a server and watching its traffic is a separate command of the suite,
+> [`hornwork observe`](guides/observe.md): static scans never run what they inspect.
 
 ---
 

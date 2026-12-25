@@ -48,17 +48,16 @@ loaders; *SafePickle* (arXiv 2602.19818) — ML-based malicious-pickle detection
 
 **Where Bartizan fits:** open-source, same formats as ModelScan **plus** GGUF/Flax/PMML and
 base64-nested/compressed handling; a benign, reproducible **adversarial + benchmark** methodology that
-runs Bartizan head-to-head against **picklescan, modelscan, and fickling** (Bartizan is the only one to
-catch all 14 evasive payloads; all four post zero false positives on benign models); and — unlike all of
+runs Bartizan head-to-head against **picklescan, modelscan, and fickling** (on
+this project's own 18 evasive files they catch 18, 12, 9 and 9; all four post zero false positives on benign models); and — unlike all of
 the above — it is *one target type of three in a composable suite*. It does **not** claim Guardian's
 scale/battle-testing or runtime protection.
 
 Two Bartizan detectors are drawn directly from the 2025 findings above:
 - **Format/extension-confusion (M6)** — sniffs magic bytes and flags a pickle disguised under a safe
   extension, closing the CVE-2025-10155 bypass class *and* scanning the hidden pickle anyway.
-- **Allowlist mode (`--strict`, M3)** — Fickling-style: flags pickle imports from modules *outside* the
-  ML allowlist, catching novel callables a denylist misses (zero false positives on the 19-model
-  corpus, whose weights import only from `torch`/`collections`).
+- **Allowlist mode (`--strict`, M3)** — Fickling-style: reports every imported name that is not
+  on the ML allowlist, catching novel callables a denylist misses (no false positives on 28 public models).
 
 ---
 

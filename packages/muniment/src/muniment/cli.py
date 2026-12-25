@@ -9,7 +9,7 @@ from pathlib import Path
 import typer
 from hornwork_core.findings import ScanResult
 from hornwork_core.logging import configure as configure_logging
-from hornwork_core.report.console import err_console
+from hornwork_core.report.console import err_console, warn_coverage
 from hornwork_core.severity import parse_severity
 from rich.console import Console
 from rich.table import Table
@@ -35,8 +35,18 @@ app.add_typer(rules_app, name="rules")
 
 _err = err_console()
 
+
+def _print_version(wanted: bool) -> None:
+    if wanted:
+        version()
+        raise typer.Exit()
+
+
 @app.callback()
 def _root(
+    _version: bool = typer.Option(
+        False, "--version", callback=_print_version, is_eager=True, help="Print the version."
+    ),
     verbose: int = typer.Option(
         0,
         "--verbose",
@@ -58,10 +68,13 @@ def _load_engine() -> RuleEngine:
         raise typer.Exit(code=2) from exc
 
 
-def _emit(result: ScanResult, fmt: str, *, quiet: bool = False) -> None:
+def _emit(result: ScanResult, fmt: str, *, quiet: bool = False, spec: str = "1.6") -> None:
     fmt = fmt.lower()
+    if fmt in {"cyclonedx", "spdx", "vex"}:
+        warn_coverage(result)
     if fmt == "cyclonedx":
-        typer.echo(json.dumps(result.meta.get("cyclonedx", {}), indent=2, ensure_ascii=True))
+        document = {**result.meta.get("cyclonedx", {}), "specVersion": spec}
+        typer.echo(json.dumps(document, indent=2, ensure_ascii=True))
         return
     if fmt == "spdx":
         from muniment.bom.model import AIBOM
@@ -72,14 +85,14 @@ def _emit(result: ScanResult, fmt: str, *, quiet: bool = False) -> None:
     if fmt == "vex":
         from muniment.bom.vex import render_vex
 
-        typer.echo(render_vex(result))
+        typer.echo(render_vex(result, spec))
         return
     if fmt in ("md", "markdown"):
         from muniment.bom.model import AIBOM
         from muniment.govern import render_governance_md
 
         bom = AIBOM.model_validate(result.meta["aibom"])
-        typer.echo(render_governance_md(result.findings, bom))
+        typer.echo(render_governance_md(result.findings, bom, result.coverage_note()))
         return
     from hornwork_core.report import render_report
 
@@ -92,13 +105,13 @@ def _emit(result: ScanResult, fmt: str, *, quiet: bool = False) -> None:
         typer.echo(output)
 
 
-def _finish(result: ScanResult, fail_on: str) -> None:
+def _finish(result: ScanResult, fail_on: str, require_complete: bool = False) -> None:
     try:
         threshold = parse_severity(fail_on)
     except ValueError as exc:
         _err.print(f"[bold red]{exc}[/bold red]")
         raise typer.Exit(code=2) from exc
-    raise typer.Exit(code=result.exit_code(threshold))
+    raise typer.Exit(code=result.exit_code(threshold, require_complete=require_complete))
 
 
 @app.command("scan")
@@ -117,15 +130,33 @@ def scan(
     ),
     ai: bool = typer.Option(False, "--ai", help="Enable optional AI enrichment (off by default)."),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
+    require_complete: bool = typer.Option(
+        False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
+    spec: str = typer.Option(
+        "1.6", "--cyclonedx", help="CycloneDX version of cyclonedx and vex output: 1.6|1.7."
+    ),
 ) -> None:
     """Inventory an AI project into an AI-BOM with provenance, licenses, and risk."""
+    from muniment.bom.cyclonedx import SPEC_VERSIONS
     from muniment.scanner import MunimentScanner
 
+    _require_folder(project)
+    if spec not in SPEC_VERSIONS:
+        _err.print(f"[bold red]unknown CycloneDX version {spec!r}[/bold red] (try 1.6|1.7)")
+        raise typer.Exit(code=2)
     scanner = MunimentScanner(_load_engine(), offline=offline, scan_risk=scan_risk, govern=govern)
     result = scanner.scan(str(project))
     result = _enrich(result, ai)
-    _emit(result, fmt, quiet=quiet)
-    _finish(result, fail_on)
+    _emit(result, fmt, quiet=quiet, spec=spec)
+    _finish(result, fail_on, require_complete)
+
+
+def _require_folder(project: Path) -> None:
+    """A mistyped path is a usage error, not an empty project."""
+    if not project.is_dir():
+        _err.print(f"[bold red]not a directory: {project}[/bold red]")
+        raise typer.Exit(code=2)
 
 
 def _enrich(result: ScanResult, ai_flag: bool) -> ScanResult:
@@ -149,6 +180,7 @@ def components(
     from muniment.discover import DiscoveryContext, discover_project
     from muniment.resolve import licenses
 
+    _require_folder(project)
     ctx = DiscoveryContext.build(project)
     bom = discover_project(project)
     licenses.resolve(bom, ctx)
@@ -187,6 +219,8 @@ def diff(
         licenses.resolve(bom, DiscoveryContext.build(path))
         return bom
 
+    _require_folder(old)
+    _require_folder(new)
     result = diff_boms(_bom(old), _bom(new))
     Console().print(result.render())
     raise typer.Exit(code=1 if result.has_changes else 0)

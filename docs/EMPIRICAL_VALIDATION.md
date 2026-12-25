@@ -62,9 +62,15 @@ scanner can be evaded by:
 - an object-dtype **`.npy`** hiding a pickle,
 - a **torch-style zip** (pickle as an inner archive member),
 - **format spoofing** — a pickle renamed `model.safetensors` to dodge an extension-based classifier
-  (the picklescan **CVE-2025-10155** bypass class).
+  (the picklescan **CVE-2025-10155** bypass class),
+- the **old PyTorch layout** — five pickles in a row, with the model in the fourth,
+- **bz2 and xz** compression, which joblib also writes,
+- a **joblib array** — raw numbers in the middle of the pickle, with the call after them.
 
-**Result: Bartizan flags code execution (M1) on 14/14**, and additionally raises a dedicated
+The last four were added for 0.5.0, because 0.4.0 missed them. That is the limit of a test set made by the
+same people as the scanner: it holds the tricks they had thought of.
+
+**Result: Bartizan flags code execution (M1) on 18/18**, and additionally raises a dedicated
 format-spoofing finding (**M6**) on the disguised file. Locked in by
 [`tests/test_adversarial.py`](../packages/bartizan/tests/test_adversarial.py), which fails if any
 obfuscation slips a payload past the scanner.
@@ -76,14 +82,18 @@ Every scanner is asked the same question on every pickle artifact — *do you fl
 
 | Group | Bartizan | picklescan | modelscan | fickling |
 | --- | :---: | :---: | :---: | :---: |
-| **Adversarial** (14 evasive payloads) | **14/14** | 11/14 | 9/14 | 9/14 |
+| **Adversarial** (18 evasive payloads) | **18/18** | 12/18 | 9/18 | 9/18 |
 | **Real models** (18 benign `.bin`) | **0/18** | 0/18 | 0/18 | 0/18 |
 
-Three takeaways:
+Measured on 25 December 2026 with picklescan 1.0.5, modelscan 0.8.8 and fickling 0.1.13. How to read it:
 
-- **Bartizan is the only scanner that catches all 14 evasions.** Its edge is the **gzip/zlib-compressed**
-  and **base64-staged** variants — it decompresses and decodes one level before disassembling — which
-  every other tool misses.
+- **It is Bartizan's own test set.** The full score shows that nothing on this list gets past it, and no more.
+  The differences are in the **compressed** and **base64-staged** files, which Bartizan unpacks first, and in
+  the two layouts that need reading past the first pickle or past raw data.
+- **Files written by the real libraries agree.** The old layout and the joblib array were also saved with
+  PyTorch 2.16 and joblib 1.6, with a harmless `eval("1+1")` inside. Bartizan flagged all of them,
+  picklescan the old PyTorch file, and modelscan and fickling neither. Another 31 ordinary files from
+  PyTorch, joblib, scikit-learn, pandas and NumPy gave no code-execution finding.
 - **On the format-spoofing file, current picklescan sniffs content and catches it too**, but only
   Bartizan emits the explicit **M6 format-mismatch** finding that names the deception.
 - **On real benign models all four agree: 0/18 code-execution false alarms.** This true-negative parity
@@ -104,9 +114,10 @@ Two Bartizan detectors are directly informed by the 2025 threat landscape (see
   but whose extension claims a safe format, defeating the extension-rename bypass class
   (CVE-2025-10155) *and* scanning the hidden pickle so a dangerous payload still trips M1/M2.
 - **Allowlist mode (M3, opt-in `--strict`)** — Fickling-style: instead of only blocking known-dangerous
-  imports, it surfaces any pickle import from a module *outside* the ML allowlist (torch/numpy/…),
-  catching novel callables a denylist has never seen. Verified to produce **zero false positives** on
-  the 19-model corpus (real weights import only from `torch`/`collections`).
+  imports, it reports every imported name that ordinary saved models do not use, catching novel
+  callables a denylist has never seen. Since 0.5.0 the list holds single functions, not whole modules.
+  Verified to produce **zero false positives** on 28 public models and on 31 files saved with PyTorch,
+  joblib, scikit-learn, pandas and NumPy.
 
 ## 4b. Agent context — precision on a real installation
 
@@ -334,6 +345,6 @@ unpinned dependency — so uniqueness is measured on the `(rule, location)` inst
 **Suite-wide**
 
 The single largest gap across all three layers is the same one: **every corpus except Bartizan's
-19-model study is authored by this project.** These studies bound behaviour and lock it against
+19-model study is authored by this project.** These studies bound behavior and lock it against
 regression; they do not estimate population statistics. A corpus study over public agent
 configurations and public ML repositories is the outstanding work that would change that.

@@ -59,10 +59,10 @@ find code-execution payloads, `trust_remote_code`, archive smuggling, and proven
 which is what makes it safe to point at a file you don't trust. Here the file also never
 leaves your computer. Files are capped at 25 MB; run it locally for real models.
 
-On a benchmark of 14 evasive-but-benign pickle payloads — protocol variants,
+On a benchmark of 18 evasive-but-benign pickle files made by this project — protocol variants,
 `STACK_GLOBAL`, gzip/zlib compression, base64 staging, `.npy` object arrays, torch-style
-zips, and extension spoofing — Bartizan catches **14/14**, against 11 for picklescan, 9 for
-modelscan, and 9 for fickling. All four post **0/18** false alarms on real benign models.
+zips, the old PyTorch layout, joblib arrays, and extension spoofing — Bartizan catches **18/18**,
+against 12 for picklescan 1.0.5, 9 for modelscan 0.8.8, and 9 for fickling 0.1.13. All four post **0/18** false alarms on real benign models.
 
 ## Run it yourself
 

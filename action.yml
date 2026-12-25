@@ -1,0 +1,125 @@
+name: "Hornwork AI Security Scan"
+description: "Scan a repository's AI parts: skills, agent instructions, hooks, MCP configs, models and dependencies."
+author: "Mohit Kumar"
+branding:
+  icon: "shield"
+  color: "blue"
+
+# Runs the whole suite on a checked-out repository and puts the report on the job's
+# summary page. With `upload-sarif`, findings also become code-scanning alerts on the
+# files they are in. To scan one model, MCP server or tool file, use the action in
+# packages/bartizan.
+
+inputs:
+  path:
+    description: "The folder to scan."
+    required: false
+    default: "."
+  format:
+    description: "Report format: md | json | html | cyclonedx | spdx. Only md is shown on the job summary."
+    required: false
+    default: "md"
+  output:
+    description: "File to write the report to."
+    required: false
+    default: "hornwork-report.md"
+  fail-on:
+    description: "Fail the job on a finding at or above this severity (info|low|medium|high|critical)."
+    required: false
+    default: "high"
+  offline:
+    description: "Set to 'true' to skip the OSV vulnerability lookup, the only network request."
+    required: false
+    default: "false"
+
+  require-complete:
+    description: "Set to 'true' to also fail the job when nothing could be scanned or a file could not be read."
+    required: false
+    default: "false"
+  upload-sarif:
+    description: "Set to 'true' to send findings to GitHub code scanning. Needs security-events: write."
+    required: false
+    default: "false"
+
+outputs:
+  results-file:
+    description: "Path to the written report."
+    value: ${{ inputs.output }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+
+    # Installed from this checkout, so the tag or commit you pin is exactly what runs.
+    # All five in one command: they depend on each other by name.
+    - name: Install Hornwork
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        python -m pip install --quiet --disable-pip-version-check \
+          "$ACTION_PATH/packages/hornwork-core" \
+          "$ACTION_PATH/packages/bartizan" \
+          "$ACTION_PATH/packages/keepward" \
+          "$ACTION_PATH/packages/muniment" \
+          "$ACTION_PATH/packages/hornwork"
+        hornwork version
+
+    # Inputs reach the shell through `env:`, never through interpolation inside `run:`,
+    # so a crafted value cannot become a command.
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        SCAN_REQUIRE_COMPLETE: ${{ inputs.require-complete }}
+        SCAN_SARIF: ${{ inputs.upload-sarif }}
+        SARIF_FILE: ${{ runner.temp }}/hornwork.sarif
+        SCAN_PATH: ${{ inputs.path }}
+        SCAN_FORMAT: ${{ inputs.format }}
+        SCAN_OUTPUT: ${{ inputs.output }}
+        SCAN_FAIL_ON: ${{ inputs.fail-on }}
+        SCAN_OFFLINE: ${{ inputs.offline }}
+      run: |
+        set -euo pipefail
+        case "$SCAN_FORMAT" in
+          md|json|html|cyclonedx|spdx) ;;
+          *) echo "::error::invalid 'format': $SCAN_FORMAT"; exit 2 ;;
+        esac
+        case "$SCAN_FAIL_ON" in
+          info|low|medium|high|critical) ;;
+          *) echo "::error::invalid 'fail-on': $SCAN_FAIL_ON"; exit 2 ;;
+        esac
+        args=(--format "$SCAN_FORMAT" --fail-on "$SCAN_FAIL_ON")
+        if [ "$SCAN_OFFLINE" = "true" ]; then args+=(--offline); fi
+        if [ "$SCAN_REQUIRE_COMPLETE" = "true" ]; then args+=(--require-complete); fi
+        # Options first, then `--`, so a path that starts with '-' is never read as a flag.
+        rc=0
+        hornwork scan "${args[@]}" -- "$SCAN_PATH" > "$SCAN_OUTPUT" || rc=$?
+        if [ "$SCAN_FORMAT" = "md" ]; then cat "$SCAN_OUTPUT" >> "$GITHUB_STEP_SUMMARY"; fi
+        # The gate is applied last, so that a failing scan still uploads its alerts.
+        echo "exit-code=$rc" >> "$GITHUB_OUTPUT"
+        if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+        if [ "$SCAN_SARIF" = "true" ]; then
+          args[1]=sarif
+          src=0
+          hornwork scan "${args[@]}" -- "$SCAN_PATH" > "$SARIF_FILE" || src=$?
+          if [ "$src" -gt 1 ]; then exit "$src"; fi
+        fi
+
+    - name: Upload to code scanning
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        sarif_file: ${{ runner.temp }}/hornwork.sarif
+        category: hornwork
+
+    - name: Apply the gate
+      shell: bash
+      env:
+        CODE: ${{ steps.scan.outputs.exit-code }}
+      run: exit "$CODE"

@@ -35,7 +35,10 @@ def render_terminal(
 
     if quiet:
         if not result.findings:
-            con.print("[green]clean[/green] — no findings.")
+            if result.coverage == "complete":
+                con.print("[green]clean[/green] — no findings.")
+            else:
+                con.print(Text(result.coverage_note(), style="yellow"))
             return
         for f in result.sorted_findings():
             con.print(
@@ -43,16 +46,21 @@ def render_terminal(
                     _severity_text(f.severity),
                     (f"  {f.category}  ", "dim"),
                     (f.id, "bold"),
-                    (f"  {f.location.path or '-'}", "dim"),
+                    (f"  {f.location.file or f.location.path or '-'}", "dim"),
                 )
             )
-        con.print(f"[dim]{_summary_line(result.stats)}[/dim]")
+        con.print(f"[dim]{_summary_line(result.compute_stats())}[/dim]")
+        if result.coverage != "complete":
+            con.print(Text(result.coverage_note(), style="yellow"))
         return
 
     worst = result.worst()
-    counts = result.stats
-    header_style = _SEVERITY_STYLE[worst] if result.findings else "green"
+    counts = result.compute_stats()  # `stats` still counts suppressed findings
+    note = result.coverage_note()
+    header_style = _SEVERITY_STYLE[worst] if result.findings else "yellow" if note else "green"
     summary = _summary_line(counts)
+    if not result.findings and note:
+        summary = "not analyzed" if result.coverage == "none" else "no findings in what was read"
     score_txt = f"    score: {result.score}/100" if result.score is not None else ""
     con.print(
         Panel(
@@ -60,7 +68,7 @@ def render_terminal(
                 (f"{result.target_type.upper()} scan  ", "bold"),
                 (result.target, "bold white"),
                 ("\nworst severity: ", "dim"),
-                _severity_text(worst),
+                _severity_text(worst) if result.findings else ("-", "dim"),
                 (f"    findings: {len(result.findings)}", "dim"),
                 (score_txt, "bold"),
                 ("\n", ""),
@@ -71,15 +79,18 @@ def render_terminal(
         )
     )
 
+    if note:
+        con.print(Text(note, style="yellow"))
     if not result.findings:
-        con.print("[green]No findings. Target scanned clean.[/green]")
+        if not note:
+            con.print("[green]No findings. Target scanned clean.[/green]")
         return
 
     table = Table(show_lines=True, expand=True)
     table.add_column("Severity", no_wrap=True)
     table.add_column("Cat", no_wrap=True)
     table.add_column("Finding")
-    table.add_column("Location")
+    table.add_column("Location", overflow="fold")
     table.add_column("Evidence", overflow="fold")
 
     for f in result.sorted_findings():
@@ -120,6 +131,8 @@ def _finding_cell(f: Finding) -> Text:
 def _location_cell(f: Finding) -> Text:
     loc = f.location
     lines = []
+    if loc.file and loc.file != loc.path:
+        lines.append(loc.file)
     if loc.path:
         lines.append(loc.path)
     if loc.detail:
