@@ -35,7 +35,7 @@ class Session:
             while line := stdout.readline(_MAX_LINE):
                 self._lines.put(line)
         except (OSError, ValueError):
-            pass
+            pass  # the pipe was closed; the None below tells the reader
         self._lines.put(None)
 
     def _send(self, message: dict[str, Any]) -> None:

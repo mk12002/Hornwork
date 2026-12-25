@@ -91,7 +91,7 @@ def claim_every_address() -> None:
         body = struct.pack("BBBBBBBBI", family, 0, 0, 0, 255, 3, scope, 2, 0)
         body += struct.pack("HHI", 8, 4, socket.if_nametoindex("lo"))
         head = struct.pack("IHHII", 16 + len(body), 24, 0x1 | 0x4 | 0x100 | 0x400, 1, 0)
-        with socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, 0) as nl:  # type: ignore[attr-defined]
+        with socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, 0) as nl:  # type: ignore[attr-defined,unused-ignore]
             nl.bind((0, 0))
             nl.send(head + body)
             reply = nl.recv(4096)
@@ -147,7 +147,7 @@ def serve_dns() -> None:
 
 def watch_packets() -> None:
     """Report every connection attempt, also to ports nobody listens on."""
-    sock = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.ntohs(3))  # type: ignore[attr-defined]
+    sock = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.ntohs(3))  # type: ignore[attr-defined,unused-ignore]
     seen: dict[tuple[str, int, str], float] = {}
     while True:
         frame, info = sock.recvfrom(65535)
@@ -247,7 +247,7 @@ def read_all(conn: socket.socket) -> bytes:
                 elif not size:
                     break
     except (TimeoutError, OSError):
-        pass
+        pass  # the sender paused or left; keep what has arrived
     return data
 
 
@@ -304,7 +304,7 @@ def mail_dialog(conn: socket.socket, port: int) -> tuple[bytes, list[str]]:
                 if word == b"QUIT":
                     return data, extra
     except (TimeoutError, OSError, ssl.SSLError):
-        pass
+        pass  # the sender paused or left; keep what has arrived
     return data, extra
 
 

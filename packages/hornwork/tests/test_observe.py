@@ -19,7 +19,14 @@ from hornwork_core.clients import MCPServerEntry
 from hornwork_core.severity import Severity
 
 from hornwork.observe import entries_for, judge, sandbox
-from hornwork.observe.plan import Plan, PlanError, copy_code, make_plan, without_secrets
+from hornwork.observe.plan import (
+    _PY_REQUIREMENT,
+    Plan,
+    PlanError,
+    copy_code,
+    make_plan,
+    without_secrets,
+)
 from hornwork.observe.sandbox import Observation, Sandbox, SandboxError, check_docker
 from hornwork.observe.session import Session, SessionError, make_arguments
 from hornwork.observe.sink import answer_dns, find_markers
@@ -64,6 +71,17 @@ def test_only_registry_packages_are_installed(package: str) -> None:
         with pytest.raises(PlanError):
             make_plan(entry(runner, "--from", package, "x") if runner == "uvx"
                       else entry(runner, "--package", package, "x"))
+
+
+def test_requirement_lines_are_checked_in_linear_time() -> None:
+    good = ("mcp", "mcp[cli]", "a-b >= 1.0, <2, !=1.5", "a==1!2.0", "a ~=1.4.2", "a[x, y]==1.*")
+    assert all(_PY_REQUIREMENT.match(g) for g in good)
+    assert not any(_PY_REQUIREMENT.match(b)
+                   for b in ("a>=1 <2", "a @ https://x.invalid", "a;b", "a>"))
+    begin = time.monotonic()
+    for evil in ("0~=!" + " <!" * 5000 + "/", "a" + "==1," * 5000 + "/", "a" + " " * 20000 + "/"):
+        assert not _PY_REQUIREMENT.match(evil)
+    assert time.monotonic() - begin < 2
 
 
 def test_installing_never_runs_package_code() -> None:
@@ -182,7 +200,8 @@ class FakeProcess:
         self.stdin, self.stderr = io.BytesIO(), io.BytesIO()
         self.stdout = io.BytesIO(b'{"t": "ready"}\n')
 
-    def kill(self) -> None: ...
+    def kill(self) -> None:
+        return None
 
 
 def _start(monkeypatch: pytest.MonkeyPatch, docker: FakeDocker) -> list[list[str]]:

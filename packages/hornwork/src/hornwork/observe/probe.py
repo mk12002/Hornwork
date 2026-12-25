@@ -34,16 +34,16 @@ def leaks(nonce: str) -> list[str]:
             out.append(f"{host} is not covered by the fake internet ({type(exc).__name__})")
 
     try:  # the channel between a virtual machine and its host ignores network namespaces
-        socket.socket(socket.AF_VSOCK, socket.SOCK_STREAM).close()  # type: ignore[attr-defined]
+        socket.socket(socket.AF_VSOCK, socket.SOCK_STREAM).close()  # type: ignore[attr-defined,unused-ignore]
         out.append("a direct channel to the host (vsock) can be opened")
     except (OSError, AttributeError):
-        pass
+        pass  # closed, as it should be
 
     status = dict(
         line.split(":\t", 1) for line in Path("/proc/self/status").read_text().splitlines()
         if ":\t" in line
     )
-    if os.getuid() == 0:  # type: ignore[attr-defined]
+    if os.getuid() == 0:  # type: ignore[attr-defined,unused-ignore]
         out.append("runs as root")
     for name in ("CapPrm", "CapEff", "CapBnd", "CapAmb"):
         if int(status.get(name, "1"), 16):
@@ -60,7 +60,7 @@ def leaks(nonce: str) -> list[str]:
             test.unlink()
             out.append(f"{place} is writable")
         except OSError:
-            pass
+            pass  # not writable, as it should be
     for sock in ("/var/run/docker.sock", "/run/docker.sock", "/run/containerd/containerd.sock"):
         if Path(sock).exists():
             out.append(f"{sock} is visible")

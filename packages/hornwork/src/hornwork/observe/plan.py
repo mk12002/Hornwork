@@ -24,7 +24,10 @@ PYTHON_IMAGE = "python:3.12-slim"
 NODE_IMAGE = "node:22-slim"
 
 _PY_REQUIREMENT = re.compile(
-    r"^[A-Za-z0-9][\w.-]*(\[[\w, .-]+\])?\s*((===?|~=|!=|<=?|>=?)\s*[\w.*+!-]+\s*,?\s*)*$"
+    # Versions are separated by a comma, never by nothing: otherwise a long line that does not
+    # match takes exponential time, and the line comes from the project under inspection.
+    r"^[A-Za-z0-9][\w.-]*(\[[\w, .-]+\])?\s*"
+    r"(?:(?:===?|~=|!=|<=?|>=?)\s*[\w.*+!-]+\s*(?:,\s*(?:===?|~=|!=|<=?|>=?)\s*[\w.*+!-]+\s*)*)?$"
 )
 _NPM_PACKAGE = re.compile(r"^(@[A-Za-z0-9][\w.-]*/)?[A-Za-z0-9][\w.-]*(@[\w.^~<>=*-]+)?$")
 _NPM_INSTALL = ["npm", "install", "--ignore-scripts", "--no-audit", "--no-fund",
@@ -70,7 +73,7 @@ def _requirements(project: Path, code: str) -> tuple[list[str], list[str]]:
             found = table.get("dependencies") if isinstance(table, dict) else None
             lines = [str(x).split(";")[0].strip() for x in found or []]
         except (OSError, ValueError, RecursionError):
-            pass
+            pass  # no readable list of requirements; the imports are used below
     good = [x for x in lines if _PY_REQUIREMENT.match(x)]
     if not lines:
         # No list at all: only names known to be the right package for their import.

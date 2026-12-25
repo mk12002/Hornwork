@@ -194,7 +194,7 @@ class Sandbox:
                     f"{self.id}-copy", f"{self.id}-probe")
             _docker("volume", "rm", "-f", *self._volumes())
         except SandboxError:
-            pass
+            pass  # Docker is gone; the next run removes what is left
 
     def _marker(self, meaning: str) -> str:
         marker = f"hwobs{secrets.token_hex(6)}"
@@ -309,7 +309,7 @@ class Sandbox:
                 if line.strip():
                     self._error = _clean(line.decode("utf-8", "replace").strip())
         except (OSError, ValueError):
-            pass
+            pass  # the pipe was closed at the end of the run
 
     def _probe(self, source: str) -> None:
         done = _docker("run", *self._new("probe"), *self._sealed(), PYTHON_IMAGE,
