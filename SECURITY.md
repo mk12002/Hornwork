@@ -79,14 +79,20 @@ Hornwork is pre-1.0. Security fixes go into the next release, so use the latest 
   server's startup code then runs with your privileges, so each of these warns first. Use a container
   for servers you do not trust.
 - **Our own CI surface.** The GitHub Action passes every input through `env:` and validates it, so
-  adopting the action cannot introduce a script-injection path into your workflow.
+  adopting the action cannot introduce a script-injection path into your workflow. It runs Python isolated
+  from the checkout and does not write its report through a link.
+- **Your AI key goes only where you say.** A config file may come with the project being scanned, so it can name only a
+  provider address on your own computer. Any other address has to come from an environment variable.
+- **Text from a project does not act on you.** Terminal codes, text-direction characters and CI commands in names or
+  descriptions are spelled out in every output.
 - **Bounded by default.** Every parse has a named limit with an `BARTIZAN_LIMIT_*` override — opcodes,
   archive members, compression ratio, member and total size, nested blobs, regex input, evidence
   length, files walked, and connection time. A malformed value falls back to the default rather than
   disabling the control or crashing the scan.
 - **Limits are reported.** When a limit, damage or an unsupported format stops a pickle scan, the result is
   marked `partial` and a HIGH finding says what was not read. `--require-complete` fails on it.
-- **No egress unless asked.** OSV lookups are offline by default (`--online` opts in), the AI layer is
+- **No egress unless asked.** Vulnerability lookups are offline by default. `--online` sends package names, versions and CVE
+  numbers to OSV, CISA and FIRST, and model names to Hugging Face; the AI layer is
   off and local-first when on, and no ambient credentials are sent to the Hugging Face Hub.
 
 ## Known operational caveat

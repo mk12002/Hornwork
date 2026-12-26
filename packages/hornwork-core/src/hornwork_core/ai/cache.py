@@ -44,7 +44,7 @@ class CachingProvider:
         try:
             data = json.loads(self._path.read_text(encoding="utf-8"))
             return data if isinstance(data, dict) else {}
-        except (OSError, json.JSONDecodeError, RecursionError):
+        except (OSError, ValueError, RecursionError):
             return {}
 
     def _persist(self) -> None:

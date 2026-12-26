@@ -9,8 +9,9 @@ Servers are recorded as references, which trips A9 (unscanned parts) and feeds
 ``--scan-parts``. For well-known servers the :mod:`keepward.catalog` adds an
 *inferred* aggregate tool with the capabilities that server is known to grant, so
 toxic combinations (A2) and missing gates (A3) surface from the config alone —
-without starting or connecting to anything. When a server's Python code is on this
-machine, its real tools replace that guess: :mod:`keepward.servercode` reads the code.
+without starting or connecting to anything. When a server's Python, JavaScript or
+TypeScript code is on this machine, its real tools replace that guess:
+:mod:`keepward.servercode` reads the code.
 """
 
 from __future__ import annotations

@@ -126,12 +126,21 @@ def scan(
     ),
     govern: bool = typer.Option(False, "--govern", help="Add NIST AI RMF mapping + risk register."),
     offline: bool = typer.Option(
-        True, "--offline/--online", help="Use the OSV API for vulns when --online."
+        True,
+        "--offline/--online",
+        help="--online asks OSV, CISA KEV and EPSS about dependencies, and Hugging Face about "
+        "models. Sends package and model names only.",
     ),
     ai: bool = typer.Option(False, "--ai", help="Enable optional AI enrichment (off by default)."),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Compact one-line-per-finding output."),
     require_complete: bool = typer.Option(
         False, "--require-complete", help="Also exit non-zero if anything could not be read."
+    ),
+    profile: str = typer.Option(
+        "",
+        "--profile",
+        help="cert-in: compare the AI-BOM with CERT-In's 19 minimum elements (Markdown, or "
+        "--format json).",
     ),
     spec: str = typer.Option(
         "1.6", "--cyclonedx", help="CycloneDX version of cyclonedx and vex output: 1.6|1.7."
@@ -145,10 +154,23 @@ def scan(
     if spec not in SPEC_VERSIONS:
         _err.print(f"[bold red]unknown CycloneDX version {spec!r}[/bold red] (try 1.6|1.7)")
         raise typer.Exit(code=2)
+    if profile not in {"", "cert-in"}:
+        _err.print(f"[bold red]unknown profile {profile!r}[/bold red] (try cert-in)")
+        raise typer.Exit(code=2)
     scanner = MunimentScanner(_load_engine(), offline=offline, scan_risk=scan_risk, govern=govern)
     result = scanner.scan(str(project))
     result = _enrich(result, ai)
-    _emit(result, fmt, quiet=quiet, spec=spec)
+    if profile and fmt.lower() in {"terminal", "md", "markdown", "json"}:
+        from muniment.govern import certin
+
+        warn_coverage(result)
+        if fmt.lower() == "json":
+            document = {"guideline": certin.GUIDELINE, "models": certin.assess(result)}
+            typer.echo(json.dumps(document, indent=2, ensure_ascii=True))
+        else:
+            typer.echo(certin.render_markdown(result))
+    else:
+        _emit(result, fmt, quiet=quiet, spec=spec)
     _finish(result, fail_on, require_complete)
 
 

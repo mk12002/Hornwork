@@ -151,7 +151,7 @@ def load(path: Path) -> dict[str, LockEntry]:
     """Read a lockfile written by :func:`render`."""
     try:
         doc: Any = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, RecursionError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise LockfileError(f"cannot read lockfile {path}: {exc}") from exc
     if not isinstance(doc, dict) or doc.get("version") != LOCK_VERSION:
         raise LockfileError(f"{path}: unsupported lockfile version {doc.get('version')!r}")
@@ -169,7 +169,7 @@ def covers_server_code(path: Path) -> bool:
     """Whether a lockfile was written by a version that locks server code (0.5.0 or later)."""
     try:
         doc: Any = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, RecursionError):
+    except (OSError, ValueError, RecursionError):
         return False
     covers = doc.get("covers") if isinstance(doc, dict) else None
     return isinstance(covers, list) and _CODE_KIND in covers

@@ -10,7 +10,8 @@ Scans what an AI agent reads as *trusted instruction* and what its client
   auto-approve, API endpoint overrides;
 - MCP client configs in every client dialect, analyzed statically — no server is
   started;
-- the local Python code behind those servers, compared with what its tools say.
+- the local Python, JavaScript and TypeScript code behind those servers,
+  compared with what its tools say.
 
 Unlike live MCP inspection it is fully static: nothing it inspects is executed, imported,
 or launched.

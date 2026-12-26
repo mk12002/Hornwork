@@ -107,14 +107,14 @@ def _extract_json(text: str) -> dict[str, Any] | None:
     try:
         parsed = json.loads(text)
         return parsed if isinstance(parsed, dict) else None
-    except (json.JSONDecodeError, RecursionError):
+    except (ValueError, RecursionError):
         pass
     match = re.search(r"\{.*\}", text, re.DOTALL)
     if match:
         try:
             parsed = json.loads(match.group(0))
             return parsed if isinstance(parsed, dict) else None
-        except (json.JSONDecodeError, RecursionError):
+        except (ValueError, RecursionError):
             return None
     return None
 

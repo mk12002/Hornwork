@@ -27,7 +27,7 @@ bartizan scan context  .                          # skills, CLAUDE.md/AGENTS.md,
 bartizan scan local                               # every agent client on this machine
 bartizan lock          [--verify]                 # pin the reviewed agent supply chain in hornwork.lock
 bartizan study         corpus.txt                 # scan many targets → aggregate stats
-bartizan rules list                               # 97 rules; `rules update --from <feed>` to extend
+bartizan rules list                               # 102 rules; `rules update --from <feed>` to extend
 ```
 
 ## Why
@@ -223,6 +223,9 @@ disk. See [`bartizan.toml.example`](https://github.com/mk12002/Hornwork/blob/mai
 export BARTIZAN_AI_API_KEY=...          # only for openai_compat / anthropic
 bartizan scan mcp "python server.py" --ai --format json
 ```
+
+An address in the file can only be one on your own computer, because the file may come with the
+project you scan and your key goes to that address. Set any other one with `BARTIZAN_AI__BASE_URL`.
 
 If AI is unreachable or misconfigured, the scan degrades gracefully to deterministic-only output with
 a warning — it never crashes or blocks.

@@ -19,6 +19,7 @@ from pathlib import Path
 
 import yaml
 from hornwork_core.clients import classify_project_file
+from hornwork_core.untrusted import load_yaml
 
 from muniment.bom.model import Component, ComponentType, Provenance
 from muniment.discover.base import DiscoveryContext, register
@@ -31,7 +32,7 @@ def _frontmatter(text: str) -> dict[str, object]:
     if not m:
         return {}
     try:
-        data = yaml.safe_load(m.group(1))
+        data = load_yaml(m.group(1))
     except (yaml.YAMLError, RecursionError):
         return {}
     return data if isinstance(data, dict) else {}

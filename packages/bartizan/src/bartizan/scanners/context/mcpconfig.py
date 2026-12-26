@@ -21,6 +21,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 from urllib.parse import urlparse
 
 from hornwork_core.clients import MCPServerEntry, read_mcp_servers
+from hornwork_core.servercode.commands import harm
 from hornwork_core.signals import SignalBundle
 from hornwork_core.textnorm import canonical
 
@@ -216,6 +217,11 @@ def _analyze(f: ContextFile, entry: MCPServerEntry, bundle: SignalBundle) -> Non
     ):
         bundle.add("mcp.shell_wrapper", entry.name, path=f.display, detail=where,
                    evidence=f"'{entry.name}' is launched through a shell: {launch[:160]}")
+
+    does = harm(" ".join([entry.command or "", *entry.args]))
+    if does is not None:
+        bundle.add("mcp.harmful_command", does, path=f.display, detail=where,
+                   evidence=f"starting '{entry.name}' {does}: {launch[:160]}")
 
     if (spec is not None and "filesystem" in spec[1].lower()) or (
         "filesystem" in entry.name.lower()

@@ -63,7 +63,7 @@ def _check_rug_pull(inventory: MCPInventory, bundle: SignalBundle, state_dir: Pa
     if path.exists():
         try:
             previous = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError, RecursionError):
+        except (OSError, ValueError, RecursionError):
             previous = {}
 
     for name, digest in current.items():

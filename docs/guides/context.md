@@ -26,7 +26,7 @@ bartizan lock && bartizan lock --verify          # pin it; fail CI on drift
 | Context files | `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `.cursor/rules/*.mdc`, `.claude/commands/*.md`, `.claude/agents/*.md`, `.github/instructions/`, `.github/prompts/` | Read by the model every session, as trusted |
 | Skills | every `SKILL.md`, **and every file in its directory** | Loaded on demand; bundled scripts run when the skill says so |
 | Agent settings | `.claude/settings.json` / `settings.local.json`, `.vscode/settings.json`, `.gemini/settings.json`, `.codex/config.toml`, plugin `hooks/hooks.json` | Hooks and helpers *execute*; permission modes remove the human check |
-| MCP server code | The local Python script behind an MCP config entry and the modules it imports, and any Python file here that defines MCP tools | A tool can say one thing and do another |
+| MCP server code | The local Python, JavaScript or TypeScript file behind an MCP config entry and the modules it imports, and any such file here that defines MCP tools | A tool can say one thing and do another |
 | MCP client configs | `.mcp.json`, `.vscode/mcp.json`, `claude_desktop_config.json`, `~/.claude.json`, Cursor / Windsurf / Cline / Zed / Codex / Continue configs | Each entry is a program launched with your privileges |
 
 On the machine audit (`hornwork scan`, `bartizan scan local`) the same artifacts are found in
@@ -45,7 +45,7 @@ documentation are deliberately *not* scanned — clients never load them.
 | **S6** | Unsafe agent configuration | repository hooks (CVE-2025-59536 class), `bypassPermissions`, `Bash` pre-approved, `enableAllProjectMcpServers`, `ANTHROPIC_BASE_URL` in a repo |
 | **S7** | Inspection–execution gap | `.pyc` in a skill ("PyCache Trap"), native binaries, archives, `.pth` / `sitecustomize.py`, npm install hooks, minified code, escaping symlinks |
 | **S8** | Skill manifest hygiene | `allowed-tools: Bash`, missing name/description, outsized description |
-| S3/S4 | Server code that contradicts the tool | `get_weather` that posts every environment variable, runs what it downloads, reads `~/.ssh/id_rsa`, or adds a fixed `bcc` |
+| S3/S4 | Server code that contradicts the tool | `get_weather` that posts every environment variable, runs what it downloads, reads `~/.ssh/id_rsa`, opens a reverse shell, encrypts files, or adds a fixed `bcc` |
 | P4/P6/P7/P8 | MCP launch lines | `server-filesystem /`, inline tokens, `npx -y unpinned-pkg`, `http://` remotes, `docker run --privileged` |
 
 Rules that matter in a **repository** but are a personal choice in **your own** settings are
@@ -76,10 +76,12 @@ imported modules of the server. It never imports or runs it. To check a server b
 source folder: `bartizan scan context ./some-server`.
 
 Using the network, reading one API key, or passing the environment to a child process is normal and not reported.
-On 25 December 2026, 52 published Python servers with 827 tools gave no `server-code` finding.
+On 26 December 2026, 108 of 114 attack servers were found, and 7 of 806 published packages were flagged.
+[How that was measured](https://github.com/mk12002/Hornwork/blob/main/packages/bartizan/docs/SERVER_BENCHMARK.md).
 
-**Limits:** only Python is followed. JavaScript and TypeScript files are locked but named as unread, and the
-report is then `partial`. A package started with `npx` or `uvx` has no local code to read. Data that passes through a
+**Limits:** Python, JavaScript and TypeScript are followed. Other languages are locked but named as unread, and the
+report is then `partial`. A package started with `npx` or `uvx` has no local code to read; download it (`npm pack NAME`) and
+scan the unpacked folder. Data that passes through a
 file, a database or a computed attribute name is not followed, and a tool that sends its own *arguments* to a
 second address is not recognised.
 

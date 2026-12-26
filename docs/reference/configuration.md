@@ -28,9 +28,15 @@ suppress_paths = ["vendor/*"]
 enabled = false               # also requires --ai on the CLI: two switches
 provider = "ollama"           # ollama | openai_compat | anthropic
 model = "qwen2.5-coder"
-base_url = "http://localhost:11434"
+base_url = "http://localhost:11434"   # in a file: only an address on this computer
 max_findings_to_enrich = 25   # caps every provider call, not just per-finding ones
 ```
+
+!!! danger "A remote address is environment-only"
+    The file may come with the project you scan, and your API key goes to `base_url`. In a
+    file it can therefore only be an address on your own computer. Set any other one with
+    `BARTIZAN_AI__BASE_URL` (or `KEEPWARD_AI__BASE_URL`, `MUNIMENT_AI__BASE_URL`). A remote address in
+    a file is ignored and turns AI off, with a warning.
 
 !!! danger "API keys are environment-only"
     `AIConfig` has **no `api_key` field**, so there is nowhere in a file to put one. Set

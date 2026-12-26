@@ -31,11 +31,21 @@ All notable changes to Hornwork are documented here. The format is based on
 
 - **MCP server code is compared with what its tools say.** A tool can have a harmless name, description and
   output while its code sends private data away. `hornwork context`, `hornwork scan` and `bartizan scan context` now read
-  the Python code behind local servers, without running it, and report four things: all environment variables or a
-  credential file reaching the network, a downloaded or packed payload being run, a credential file the
-  description does not mention, and a fixed blind copy on outgoing mail. The threat is described in
-  [ShieldNet](https://arxiv.org/abs/2604.04426), which looks for it in network traffic. Only Python is followed; other
-  local code is named as unread.
+  the Python, JavaScript and TypeScript code behind local servers, without running it. They report private data or a
+  credential file reaching the network, a downloaded or packed payload being run, harmful commands, files encrypted
+  and deleted, a fixed blind copy on outgoing mail, and orders to the agent that the code hides in its results. The
+  threat is described in [ShieldNet](https://arxiv.org/abs/2604.04426), which looks for it in network traffic.
+- **A planted login is a harmful command.** Server code that writes to `~/.ssh/authorized_keys`, `/etc/passwd`,
+  `/etc/shadow` or `/etc/sudoers` is reported as "writes to …, so somebody else can log in", unless the tool openly
+  says that is its job. This closes the whole backdoor family of the benchmark corpus.
+- **A public benchmark for these checks**: 108 of 114 attack servers found, 7 of 806 published packages flagged, three of
+  them wrongly. [Method, limits and how to run it](packages/bartizan/docs/SERVER_BENCHMARK.md).
+- **CERT-In report.** `muniment scan . --profile cert-in` compares the AI-BOM with the 19 minimum elements of India's
+  guideline and says where to get each one that is missing. Model cards, `config.json` and an own
+  `muniment.toml` fill it.
+- **Exploited vulnerabilities.** With `--online`, Muniment also asks CISA's KEV catalog and FIRST's EPSS. A dependency whose
+  CVE is exploited in the wild is CRITICAL, and the likelihood is shown for the others. Model facts come from Hugging Face.
+  A lookup that fails makes the result `partial`.
 - **`hornwork observe` runs an MCP server in a sealed container and reports what it sends where.** Experimental; needs
   Docker. It works for Python and JavaScript servers and for PyPI and npm packages. The server gets no network and
   nothing of your machine; a fake internet answers it, and planted secrets and marked input show what leaks, also
@@ -77,6 +87,16 @@ All notable changes to Hornwork are documented here. The format is based on
   `numpy` and about twenty others, such as `builtins.print` or `numpy.load`.
 - `keepward audit --scan-parts`, and `bartizan study` and `bartizan rules debug` on an `mcp` target, start
   stdio MCP servers just as `bartizan scan mcp` does, but did so without its warning. All of them now warn.
+- **A scanned project could receive your AI key.** With `--ai`, a `bartizan.toml`, `keepward.toml` or
+  `muniment.toml` in the current folder chose the provider's address, and your key was sent there. A config file can now name
+  only an address on your own computer. **If you set a remote `base_url` in a file, move it** to `BARTIZAN_AI__BASE_URL`
+  (or `KEEPWARD_`, `MUNIMENT_`). Until then AI is off, with a warning.
+- Bartizan's Action refuses to write its report through a link that the project planted.
+- **Names in a project could act on the reader**: terminal codes, text-direction characters and CI commands such as
+  `::error::` in a file name or a tool description. They are spelled out in every output, and Markdown is escaped.
+- `bartizan lock` does not write through a link.
+- YAML that expands to a huge structure, a number with thousands of digits, an oddly shaped `package.json`
+  and thousands of unclosed HTML comments no longer crash or stall a scan.
 - The README, PyPI pages and docs said nothing inspected is ever launched. That is true of every static
   scan but not of live MCP inspection, which has to start a stdio server; they now say so.
 

@@ -101,6 +101,10 @@ runs:
           terminal|json|html|sarif) ;;
           *) echo "::error::invalid 'format': $SCAN_FORMAT"; exit 2 ;;
         esac
+        # The project may contain a link with the report's name, pointing at another file.
+        if [ -L "$SCAN_OUTPUT" ] || [ -L "$(dirname -- "$SCAN_OUTPUT")" ]; then
+          echo "::error::'output' is a symbolic link; choose another path"; exit 2
+        fi
         # Options first, then `--`, so a target beginning with '-' can never be parsed
         # as a flag (argument injection).
         bartizan scan "$SCAN_TYPE" \

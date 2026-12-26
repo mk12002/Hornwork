@@ -119,21 +119,23 @@ def load_config(path: Path) -> Any:
     if suffix == ".toml":
         try:
             return tomllib.loads(text)
-        except (tomllib.TOMLDecodeError, RecursionError):
+        except (ValueError, RecursionError):
             return None
     if suffix in {".yaml", ".yml"}:
         import yaml
 
+        from hornwork_core.untrusted import load_yaml
+
         try:
-            return yaml.safe_load(text)
+            return load_yaml(text)
         except (yaml.YAMLError, RecursionError):
             return None
     try:
         return json.loads(text)
-    except (json.JSONDecodeError, RecursionError):
+    except (ValueError, RecursionError):
         try:
             return json.loads(_strip_jsonc(text))
-        except (json.JSONDecodeError, RecursionError):
+        except (ValueError, RecursionError):
             return None
 
 

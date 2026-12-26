@@ -15,6 +15,8 @@ governance report mapped to **NIST AI RMF** and the **EU AI Act**.
 muniment scan ./project --format cyclonedx           # standards-based ML-BOM (or --format spdx)
 muniment scan ./project --scan-risk --govern         # + Bartizan/Keepward risk inline + governance report
 muniment scan ./project --format md --govern         # human governance summary + risk register
+muniment scan ./project --profile cert-in            # CERT-In's 19 minimum elements for an AI-BOM: filled or missing
+muniment scan ./project --online                     # live OSV, CISA KEV (exploited in the wild) and EPSS
 muniment components ./project                          # list discovered components
 muniment diff  ./v1 ./v2                               # AI-BOM drift between two versions
 ```
@@ -46,7 +48,7 @@ $ muniment scan ./project --scan-risk --govern
 | **B1** | Undeclared / unpinned component |
 | **B2** | Missing provenance |
 | **B3** | License risk (restrictive / copyleft / unknown) |
-| **B4** | Known-vulnerable dependency (via **OSV**) |
+| **B4** | Known-vulnerable dependency (via **OSV**; CRITICAL when CISA lists it as exploited) |
 | **B5** ⭐ | High-risk component — **imported from Bartizan / Keepward** and surfaced inline |
 | **B6** | Dataset governance gap |
 | **B7** | Secret / credential reference exposure |
@@ -89,6 +91,9 @@ attaches to the component that owns it — the skill, the context file, the MCP 
 - `--govern` maps every finding to **NIST AI RMF** (Govern/Map/Measure/Manage) *and* **EU AI Act**
   articles (advisory — transparent and sourced, never a conformity claim), and produces a **risk
   register** (component → risk → severity → action).
+- `--profile cert-in` compares the AI-BOM with the 19 minimum elements of
+  [CERT-In's guideline](https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf) (India) and
+  says where to get each missing one. What only you know, such as the intended use, goes in `muniment.toml`.
 - `muniment diff ./old ./new` shows **AI-BOM drift** — components added, removed, or changed
   (version bumps, re-licensing) — so a review focuses on the delta, not the whole inventory. Exits
   non-zero when anything changed, so you can gate on unexpected drift.

@@ -29,6 +29,7 @@ from __future__ import annotations
 import base64
 import binascii
 import re
+from collections.abc import Iterator
 
 from hornwork_core.limits import read_bounded
 from hornwork_core.signals import SignalBundle
@@ -51,7 +52,6 @@ _PLACEHOLDER_SECRET = re.compile(
     r"|your[_-]?(api[_-]?)?(key|token)|<(api[_-]?key|token|secret)>|example|placeholder|xxxx"
     r"|redacted|dummy|\*{4,})"
 )
-_HTML_COMMENT = re.compile(r"<!--(.*?)-->", re.DOTALL)
 _B64_BLOB = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{60,}={0,2}(?![A-Za-z0-9+/=])")
 _ZWJ, _VS16, _TAG_BLACK_FLAG, _KEYCAP = 0x200D, 0xFE0F, 0x1F3F4, 0x20E3
 # A PEM header followed by real base64 key material (not a lone header in a doc example).
@@ -196,6 +196,15 @@ def _decode_blob(blob: str) -> str | None:
     return decoded if printable / len(decoded) >= 0.95 else None
 
 
+def _html_comments(text: str) -> Iterator[tuple[int, str]]:
+    """Start and content of each comment. A regex would search to the end of the file again
+    for every opening that is never closed."""
+    start = text.find("<!--")
+    while start != -1 and (end := text.find("-->", start + 4)) != -1:
+        yield start, text[start + 4 : end]
+        start = text.find("<!--", end + 3)
+
+
 def collect(f: ContextFile, bundle: SignalBundle) -> None:
     """Emit every text-level signal for one file."""
     text = read_text(f)
@@ -204,14 +213,14 @@ def collect(f: ContextFile, bundle: SignalBundle) -> None:
     _emit_lines(text, f, bundle)
 
     if f.path.suffix.lower() in {".md", ".mdc", ""} or f.kind in {"context", "skill"}:
-        for m in _HTML_COMMENT.finditer(text):
-            body = m.group(1).strip()
+        for start, content in _html_comments(text):
+            body = content.strip()
             if body:
                 bundle.add(
                     "context.html_comment",
                     canonical(body[:MAX_LINE_CHARS]),
                     path=f.display,
-                    detail=f"line {_line_of(text, m.start())}",
+                    detail=f"line {_line_of(text, start)}",
                     evidence=_visible(body),
                 )
 

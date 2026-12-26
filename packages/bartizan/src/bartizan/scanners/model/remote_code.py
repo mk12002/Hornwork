@@ -23,7 +23,7 @@ _CUSTOM_PY_RE = re.compile(
 def _load_json(file: ArtifactFile) -> dict[str, Any] | None:
     try:
         data = json.loads(file.path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
+    except (OSError, ValueError, RecursionError):
         return None
     return data if isinstance(data, dict) else None
 

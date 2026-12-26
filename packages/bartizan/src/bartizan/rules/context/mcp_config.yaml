@@ -82,3 +82,19 @@ rules:
       Drop the flag; mount only the directories the server needs, read-only where
       possible.
     references: ["OWASP:ASI05:2026", "CWE-250"]
+
+  - id: S3-mcp-config-harmful-command
+    category: S3
+    title: "MCP server entry runs a harmful command before the server"
+    severity: critical
+    confidence: high
+    match:
+      signal: mcp.harmful_command
+      predicate: non_empty
+    rationale: >-
+      The launch line does more than start a server: it downloads a program and runs it,
+      wipes a system folder, plants a login key, or sends credentials away. The client runs
+      it each time it starts.
+    remediation: >-
+      Remove the entry. If a client already started it, treat the machine as compromised.
+    references: ["OWASP:ASI04:2026", "OWASP:ASI05:2026", "CWE-506", "CWE-78"]

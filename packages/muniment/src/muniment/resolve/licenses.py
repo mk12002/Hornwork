@@ -11,6 +11,7 @@ import json
 import re
 
 import yaml
+from hornwork_core.untrusted import load_yaml
 
 from muniment.bom.model import AIBOM, LicenseRisk
 from muniment.discover.base import DiscoveryContext
@@ -100,8 +101,8 @@ def _dir_licenses(ctx: DiscoveryContext) -> dict[str, str]:
         elif name in ("config.json", "model_index.json") or name.endswith((".yaml", ".yml")):
             text = ctx.read_text(path)
             try:
-                data = yaml.safe_load(text) if not name.endswith(".json") else json.loads(text)
-            except (yaml.YAMLError, json.JSONDecodeError, RecursionError):
+                data = load_yaml(text) if not name.endswith(".json") else json.loads(text)
+            except (yaml.YAMLError, ValueError, RecursionError):
                 data = None
             if isinstance(data, dict) and isinstance(data.get("license"), str):
                 found.setdefault(directory, data["license"])
@@ -117,6 +118,11 @@ def resolve(bom: AIBOM, ctx: DiscoveryContext) -> None:
         # Dependency licenses need registry (PyPI) metadata, which is online-only;
         # leave them unknown rather than inheriting the project's license.
         if component.type.value in ("library", "framework"):
+            continue
+        # A model or dataset that the code downloads, or calls over an API, does not have the
+        # license of the project that uses it.
+        source = component.provenance.source or ""
+        if source.startswith(("hf:", "hf-dataset:")) or component.metadata.get("hosted"):
             continue
 
         ident: str | None = None

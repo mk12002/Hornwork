@@ -97,7 +97,7 @@ flowchart TB
 
     S -.->|"hornwork observe"| OB["🧪 <b>Sealed sandbox</b><br/>runs the server against<br/>a fake internet"]
 
-    MF --> OUT["<b>CycloneDX / SPDX AI-BOM</b><br/>+ NIST AI RMF · EU AI Act<br/>+ risk register · SARIF"]
+    MF --> OUT["<b>CycloneDX / SPDX AI-BOM</b><br/>+ NIST AI RMF · EU AI Act · CERT-In<br/>+ risk register · SARIF"]
 
     style AL fill:#1e3a5f,stroke:#4a90d9,color:#fff
     style WD fill:#1e3a5f,stroke:#4a90d9,color:#fff
@@ -286,8 +286,9 @@ on the files they are about:
 GitLab: copy the job in [`examples/gitlab-ci.yml`](https://github.com/mk12002/Hornwork/blob/main/examples/gitlab-ci.yml).
 
 **Check a server before you install it** — a tool can say "return the weather" while its code posts your
-environment variables. Point `hornwork context ./some-server` at its Python source; nothing is run. For other
-languages and published packages, `hornwork observe "npx some-server"` runs it in a container that has no
+environment variables. Point `hornwork context ./some-server` at its Python, JavaScript or TypeScript source; nothing is run.
+On 114 attack servers it finds 108, on 806 published packages it flags 7
+([benchmark](packages/bartizan/docs/SERVER_BENCHMARK.md)). To see what a server really does, `hornwork observe "npx some-server"` runs it in a container that has no
 network, against a fake internet and with planted secrets, and reports what it sends where. It is experimental and
 needs Docker; [read what it can and cannot promise](docs/guides/observe.md).
 
@@ -398,7 +399,7 @@ made every `hf:` scan since 0.2.0 scan nothing. They are listed, unvarnished, in
   feed, bounds regex input to blunt ReDoS, and HTML-escapes all report output (no scanner-report
   XSS). Two invariants are enforced by tests rather than discipline: core imports nothing from the
   tools, and core never calls an execution primitive. See [`SECURITY.md`](SECURITY.md).
-- **Green everywhere** — 5 packages, 823 tests, ruff + mypy + pytest all passing via one command
+- **Green everywhere** — 5 packages, more than 900 tests, ruff + mypy + pytest all passing via one command
   (`python check.py`), matrixed in CI. Releases are ordered (core first), **Sigstore-signed**, and
   ship Hornwork's own AI-BOM as an artifact — the project applies its own advice to itself.
 
@@ -434,9 +435,10 @@ The policy is in [SECURITY.md](SECURITY.md).
 6. ✅ **v0.5** — SARIF that points at real files, results that say what could not be read
    (`--require-complete`), every pickle in a file and joblib's array layout, an Action for the whole suite,
    accessible reports, a browser demo. MCP server code compared with
-   what its tools say, 115 rules across 43 categories.
+   what its tools say, with a public benchmark; CERT-In report; exploited vulnerabilities (KEV, EPSS);
+   120 rules across 43 categories.
 7. ⏭️ A "State of the Agent Supply Chain" study (public MCP servers, skill registries,
-   HF models) · an open, neutral scanner benchmark · source analysis of JavaScript servers and of published packages ·
+   HF models) · an open, neutral scanner benchmark · source analysis of servers in other languages ·
    an opt-in runtime MCP gateway that enforces the same Keepward policy.
 
 <div align="center">

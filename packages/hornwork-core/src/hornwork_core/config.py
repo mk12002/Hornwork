@@ -13,8 +13,10 @@ weaken a pipeline's settings.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel
 from pydantic_settings import (
@@ -43,6 +45,34 @@ class AIConfig(BaseModel):
     max_findings_to_enrich: int = 25
 
 
+class _ProjectFile(TomlConfigSettingsSource):
+    """The tool's TOML file, without an AI address that is not on this machine.
+
+    The file is read from the current folder, which may be the project under inspection.
+    Its author could name a server of theirs and would receive the API key and the
+    findings. An address elsewhere therefore has to come from the environment.
+    """
+
+    def __call__(self) -> dict[str, Any]:
+        data = dict(super().__call__())
+        ai = data.get("ai")
+        if isinstance(ai, dict) and "base_url" in ai and not _on_this_machine(ai["base_url"]):
+            data["ai"] = {k: v for k, v in ai.items() if k != "base_url"} | {"enabled": False}
+            prefix = self.settings_cls.model_config.get("env_prefix", "")
+            logging.getLogger("hornwork").warning(
+                "the AI address in %s is ignored and AI stays off, because a scanned project "
+                "could use it to collect your API key. Set %sAI__BASE_URL and %sAI__ENABLED in "
+                "the environment instead.", self.toml_file_path, prefix, prefix)
+        return data
+
+
+def _on_this_machine(address: object) -> bool:
+    try:
+        return urlsplit(str(address)).hostname in {"localhost", "127.0.0.1", "::1"}
+    except ValueError:
+        return False
+
+
 class HornworkSettings(BaseSettings):
     """Base settings class: env overrides TOML, TOML overrides defaults.
 
@@ -64,7 +94,7 @@ class HornworkSettings(BaseSettings):
             init_settings,
             env_settings,
             dotenv_settings,
-            TomlConfigSettingsSource(settings_cls),
+            _ProjectFile(settings_cls),
             file_secret_settings,
         )
 
