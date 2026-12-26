@@ -20,7 +20,13 @@ __all__ = ["inert", "load_yaml"]
 _MAX_VALUES = 500_000
 
 # Tab and line breaks stay. The rest are C0, DEL, C1, and the Unicode direction controls.
-_ACTS = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+_ACTS = {
+    code: f"\\u{code:04x}"
+    for code in (
+        *(c for c in range(0x20) if chr(c) not in "\t\n\r"), *range(0x7F, 0xA0),
+        0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A),
+    )
+}
 # "::error::text" at the start of a line (GitHub), "##vso[...]" anywhere (Azure Pipelines).
 _RUNNER_COMMAND = re.compile(
     r"(?mi)^(\s*):(?=:(?:error|warning|notice|debug|(?:end)?group|add-mask|add-path|set-env|set-output"
@@ -32,7 +38,7 @@ _AZURE_COMMAND = re.compile(r"##(?=(?:vso)?\[)", re.IGNORECASE)
 def inert(text: str) -> str:
     """``text`` with everything that acts on a terminal or a CI runner spelled out."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    text = _ACTS.sub(lambda m: f"\\u{ord(m.group()):04x}", text)
+    text = text.translate(_ACTS)
     return _AZURE_COMMAND.sub("# #", _RUNNER_COMMAND.sub(r"\1: ", text))
 
 

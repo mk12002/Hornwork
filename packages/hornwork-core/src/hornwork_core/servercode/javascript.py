@@ -22,7 +22,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 if TYPE_CHECKING:
     from tree_sitter import Node, Parser
@@ -576,9 +576,12 @@ class _Lowering:
             posonlyargs=[], args=[ast.arg(arg=p) for p in params], kwonlyargs=[], kw_defaults=[],
             defaults=[],
         )
-        made = ast.FunctionDef(
-            name=unique, args=arguments, body=self.out or [ast.Pass()], decorator_list=[]
-        )
+        # Passed as a dict because the type stubs for Python 3.12 alone insist on `type_params`.
+        fields: dict[str, Any] = {
+            "name": unique, "args": arguments, "body": self.out or [ast.Pass()],
+            "decorator_list": [],
+        }
+        made = ast.FunctionDef(**fields)
         self.out, self.returned = saved, returned
         self.out.append(_at(made, node))
         return unique

@@ -190,9 +190,9 @@ class Fake(Online):
             return {"results": [{"vulns": [{"id": i} for i in self.records]}, *[{}] * (size - 1)]}
         if "/vulns/" in url:
             return self.records[url.rsplit("/", 1)[1]]
-        if "cisa.gov" in url:
+        if url.startswith("https://www.cisa.gov/"):
             return {"vulnerabilities": [{"cveID": "CVE-2020-0001", "dateAdded": "2026-01-02"}]}
-        if "first.org" in url:
+        if url.startswith("https://api.first.org/"):
             return {"data": [{"cve": "CVE-2020-0001", "epss": "0.5"}, {"cve": "x"}]}
         return {"sha": "b" * 40, "pipeline_tag": "text-generation", "author": "org"}
 

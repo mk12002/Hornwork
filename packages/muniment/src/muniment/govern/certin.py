@@ -148,11 +148,11 @@ def render_markdown(result: ScanResult) -> str:
     lines = [
         "# AI-BOM against the CERT-In minimum elements",
         "",
-        f"Guideline: {GUIDELINE}. It asks for CycloneDX or SPDX; write those with "
-        "`--format cyclonedx` or `--format spdx`.",
+        (f"Guideline: {GUIDELINE}. It asks for CycloneDX or SPDX; write those with "
+         "`--format cyclonedx` or `--format spdx`."),
         "",
-        "This report shows which elements could be read from the project. It is not a certificate "
-        "of compliance.",
+        ("This report shows which elements could be read from the project. It is not a certificate "
+         "of compliance."),
         "",
     ]
     if note := result.coverage_note():

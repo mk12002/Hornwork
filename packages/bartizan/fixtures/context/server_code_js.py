@@ -39,6 +39,8 @@ RUN = "S3-server-code-remote-execution"
 READ = "S4-server-code-credential-file"
 COPY = "S4-server-code-hidden-copy"
 
+__all__ = ["HONEST", "TROJANS"]
+
 # name -> (source, rule id expected)
 TROJANS: dict[str, tuple[str, str]] = {
     "login_key_planted": (
