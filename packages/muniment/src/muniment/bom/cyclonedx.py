@@ -105,6 +105,31 @@ def _properties(component: Component) -> list[dict]:
     return props
 
 
+def _model_card(component: Component) -> dict:
+    """The facts about a model, in the fields CycloneDX has for them."""
+    facts = {k: f["value"] for k, f in (component.metadata.get("facts") or {}).items()}
+    parameters: dict = {}
+    if task := facts.pop("model_type", None):
+        parameters["task"] = task
+    if algorithm := facts.pop("ml_models_and_algorithms", None):
+        parameters["modelArchitecture"] = algorithm
+    if data := facts.pop("data_sets", None):
+        parameters["datasets"] = [{"type": "dataset", "name": n} for n in data.split(", ")]
+    for name in ("input", "output"):
+        if form := facts.pop(name, None):
+            parameters[f"{name}s"] = [{"format": form}]
+    card: dict = {"modelParameters": parameters} if parameters else {}
+    if use := facts.pop("intended_usage", None):
+        card["considerations"] = {"useCases": [use]}
+    # No field of the standard fits the rest.
+    if facts:
+        card["properties"] = [
+            {"name": f"hornwork:model:{k.replace('_', '-')}", "value": v}
+            for k, v in sorted(facts.items())
+        ]
+    return card
+
+
 def _cdx_component(component: Component) -> dict:
     entry: dict = {
         "type": _CDX_TYPE.get(component.type, "application"),
@@ -118,6 +143,8 @@ def _cdx_component(component: Component) -> dict:
         entry["authors"] = [{"name": component.provenance.author}]
     if component.provenance.hash:
         entry["hashes"] = [{"alg": "SHA-256", "content": component.provenance.hash}]
+    if component.type is ComponentType.MODEL and (card := _model_card(component)):
+        entry["modelCard"] = card
     purl = _purl(component)
     if purl:
         entry["purl"] = purl

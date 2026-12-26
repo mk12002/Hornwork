@@ -26,9 +26,9 @@ def _load(ctx: DiscoveryContext, path: Path) -> Any:
     try:
         if path.suffix.lower() == ".json":
             return json.loads(text)
-        import yaml
+        from hornwork_core.untrusted import load_yaml
 
-        return yaml.safe_load(text)
+        return load_yaml(text)
     except Exception:  # malformed config is simply not an agent
         return None
 

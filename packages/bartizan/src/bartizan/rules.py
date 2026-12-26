@@ -120,11 +120,16 @@ KNOWN_SIGNALS: frozenset[str] = frozenset(
         "mcp.broad_fs_root",
         "mcp.container_escape",
         "mcp.shell_wrapper",
+        "mcp.harmful_command",
         # context — scanners/context/servercode.py
         "server.exfiltration",
         "server.remote_code",
         "server.credential_read",
         "server.hidden_copy",
+        "server.harmful_command",
+        "server.agent_order",
+        "server.encrypts_files",
+        "server.preinstall",
         # context — scanners/context/bundle.py
         "skill.bytecode",
         "skill.binary",

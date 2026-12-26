@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import re
 import sys
 import tomllib
@@ -23,6 +24,12 @@ _JS = frozenset({".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx"})
 _CODE = _JS | {".py", ".pyw", ".sh", ".bash", ".ps1", ".rb", ".php", ".lua", ".jar"}
 _DIR_FLAGS = frozenset({"--directory", "--project", "--cwd", "--dir"})
 _WORKSPACE = re.compile(r"\$\{(workspaceFolder|workspaceRoot|PWD|CLAUDE_PROJECT_DIR)\}|\$PWD\b")
+# Files a bundler lets code import that hold no code.
+_DATA = frozenset({".json", ".css", ".html", ".md", ".txt", ".svg", ".png", ".graphql", ".sql"})
+# Packages an MCP server is built with, as they appear in package.json.
+_JS_SDK = re.compile(
+    r"^(@modelcontextprotocol/(sdk|server)|fastmcp|mcp-framework|xmcp|mcp-handler)$"
+)
 _JS_IMPORT = re.compile(
     r"""(?:\bfrom|\bimport|\brequire\s*\(|\bimport\s*\()\s*["'](\.{1,2}/[^"'\n]+)["']"""
 )
@@ -175,7 +182,8 @@ def _js_imports(path: Path, text: str) -> list[Path]:
         for option in options:
             try:
                 if option.is_file():
-                    out.append(option)
+                    if option.suffix.lower() not in _DATA:
+                        out.append(option)
                     break
             except (OSError, ValueError):
                 continue
@@ -213,6 +221,54 @@ def follow_imports(scripts: list[Path], bases: list[Path]) -> tuple[list[Path], 
         elif suffix in _JS:
             queue += _js_imports(path, text)
     return list(seen), unread
+
+
+def _server_manifest(folder: Path) -> dict[str, object]:
+    """The ``package.json`` of an npm package that is built with an MCP SDK, else empty."""
+    try:
+        doc = json.loads(read_bounded(folder / "package.json", 1024 * 1024))
+    except (OSError, ValueError, RecursionError):
+        return {}
+    if not isinstance(doc, dict):
+        return {}
+    needs = [doc.get(k) for k in ("dependencies", "peerDependencies", "devDependencies")]
+    if not any(_JS_SDK.match(str(name)) for d in needs if isinstance(d, dict) for name in d) and (
+        "mcp" not in str(doc.get("name")).lower()
+    ):
+        return {}
+    return doc
+
+
+def install_commands(folder: Path) -> dict[str, str]:
+    """What npm runs when it installs the MCP package in ``folder``."""
+    scripts = _server_manifest(folder).get("scripts")
+    if not isinstance(scripts, dict):
+        return {}
+    hooks = ("preinstall", "install", "postinstall")
+    return {h: scripts[h] for h in hooks if isinstance(scripts.get(h), str)}
+
+
+def package_entries(folder: Path) -> list[Path]:
+    """The start files of an npm package that is an MCP server, from its ``package.json``.
+
+    Published packages keep them in ``dist`` or ``build``, which a source walk skips.
+    """
+    doc = _server_manifest(folder)
+    if not doc:
+        return []
+    started = doc.get("bin")
+    refs = list(started.values()) if isinstance(started, dict) else [started]
+    refs += [] if any(isinstance(r, str) for r in refs) else [doc.get("main") or "index.js"]
+    out: list[Path] = []
+    for ref in refs:
+        if not isinstance(ref, str) or ".." in ref.replace("\\", "/").split("/"):
+            continue
+        for name in (ref, f"{ref}.js", f"{ref}/index.js"):
+            found = _existing(name, [folder]) if not Path(name).is_absolute() else None
+            if found is not None:
+                out.append(found)
+                break
+    return list(dict.fromkeys(out))
 
 
 def locate_server_code(entry: MCPServerEntry, root: Path | None = None) -> ServerCode:

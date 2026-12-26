@@ -62,7 +62,8 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
       run: |
         set -euo pipefail
-        python -m pip install --quiet --disable-pip-version-check \
+        # -I: `python -m` would otherwise import modules from the checked-out project.
+        python -I -m pip install --quiet --disable-pip-version-check \
           "$ACTION_PATH/packages/hornwork-core" \
           "$ACTION_PATH/packages/bartizan" \
           "$ACTION_PATH/packages/keepward" \
@@ -97,6 +98,10 @@ runs:
         args=(--format "$SCAN_FORMAT" --fail-on "$SCAN_FAIL_ON")
         if [ "$SCAN_OFFLINE" = "true" ]; then args+=(--offline); fi
         if [ "$SCAN_REQUIRE_COMPLETE" = "true" ]; then args+=(--require-complete); fi
+        # The project may contain a link with the report's name, pointing at another file.
+        if [ -L "$SCAN_OUTPUT" ] || [ -L "$(dirname -- "$SCAN_OUTPUT")" ]; then
+          echo "::error::'output' is a symbolic link; choose another path"; exit 2
+        fi
         # Options first, then `--`, so a path that starts with '-' is never read as a flag.
         rc=0
         hornwork scan "${args[@]}" -- "$SCAN_PATH" > "$SCAN_OUTPUT" || rc=$?

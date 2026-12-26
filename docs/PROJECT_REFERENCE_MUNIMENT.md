@@ -168,6 +168,9 @@ identifiable across tools and advisory feeds, not only libraries.
   project's declared license (flag conflicts → B3).
 - **vulns.py:** query **OSV** for dependency components (batched, cached, `--offline` skips network) →
   B4 with advisory severity.
+- **online.py:** with `--online`, CISA's **KEV** (exploited in the wild → CRITICAL) and FIRST's **EPSS** (likelihood). A failed
+  lookup is reported as a gap.
+- **modelcard.py:** facts about a model from its card, `config.json`, Hugging Face, or the project's `muniment.toml`.
 
 ---
 
@@ -235,7 +238,7 @@ degrades gracefully.
 
 ```
 muniment scan <project-dir> [--format cyclonedx|spdx|json|html|sarif|md]
-                            [--fail-on SEV] [--scan-risk] [--govern] [--offline] [--ai]
+                            [--fail-on SEV] [--scan-risk] [--govern] [--online] [--ai] [--profile cert-in]
 muniment components <project-dir>     # list discovered components (debug discoverers)
 muniment diff <old-dir> <new-dir>     # AI-BOM drift; exits non-zero on any change
 muniment rules list|lint
@@ -280,8 +283,9 @@ credibility with security/governance audiences. GitHub Action emits the BOM as a
   `prompt` components (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`…), MCP discovery for every client
   dialect, and a third risk bridge: Bartizan's context scanner, with findings attached to the owning
   skill / context file / MCP server / synthesized `agent-config` component.
-- ⏭️ **next** — more discoverers (JS/TS agents), richer license-compatibility matrix, CycloneDX 1.7
-  and the proposed Agent-BOM extension.
+- ✅ **suite v0.5** — CycloneDX 1.6/1.7, KEV and EPSS, `--profile cert-in` (`govern/certin.py`).
+- ⏭️ **next** — more discoverers (JS/TS agents), richer license-compatibility matrix,
+  the proposed Agent-BOM extension.
 
 ---
 

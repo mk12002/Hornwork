@@ -46,6 +46,8 @@ enabled = false
 provider = "ollama"
 
 model = "qwen2.5-coder"
+# In this file only an address on your own computer counts. Set any other one with
+# the environment variable BARTIZAN_AI__BASE_URL: your API key is sent to it.
 base_url = "http://localhost:11434"
 
 # Caps EVERY provider call per scan — semantic recall, per-finding triage, the

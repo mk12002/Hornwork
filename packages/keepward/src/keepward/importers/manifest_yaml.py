@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from hornwork_core.untrusted import load_yaml
 
 from keepward.importers.base import ImportError_, register
 from keepward.spec.model import AgentSpec
@@ -51,7 +52,7 @@ register("manifest", detect, load)
 def parse_file(path: Path) -> AgentSpec:
     """Convenience: read + parse a manifest file directly."""
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = load_yaml(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, yaml.YAMLError, RecursionError) as exc:
         raise ImportError_(f"cannot parse {path}: {exc}") from exc
     return load(path, data)

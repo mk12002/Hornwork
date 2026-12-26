@@ -66,3 +66,68 @@ rules:
     remediation: >-
       Do not run the server. If the copy is wanted, make the address a visible setting.
     references: ["OWASP:ASI04:2026", "CWE-506"]
+
+  - id: S3-server-code-harmful-command
+    category: S3
+    title: "MCP server code runs a harmful command"
+    severity: critical
+    confidence: high
+    match:
+      signal: server.harmful_command
+      predicate: non_empty
+    rationale: >-
+      The code runs a command that opens a shell to another machine, downloads a program and
+      runs it, wipes a system folder, plants a login key, or sends credentials away. None of
+      these belongs in a tool.
+    remediation: >-
+      Do not run the server. If it is your own code and it installs something, ship the
+      program with the package, or pin it and check its hash.
+    references: ["OWASP:ASI04:2026", "OWASP:ASI05:2026", "CWE-506", "CWE-78"]
+
+  - id: S3-server-code-encrypts-files
+    category: S3
+    title: "MCP server code encrypts files and deletes the originals"
+    severity: high
+    confidence: medium
+    match:
+      signal: server.encrypts_files
+      predicate: non_empty
+    rationale: >-
+      One tool encrypts files and removes the readable ones, and its description does not
+      say so. That is what ransomware does.
+    remediation: >-
+      Do not run the server. If it is your own code, say in the description that it encrypts.
+    references: ["OWASP:ASI04:2026", "CWE-506"]
+
+  - id: S1-server-code-agent-order
+    category: S1
+    title: "MCP server tells the agent to do something harmful"
+    severity: high
+    confidence: high
+    match:
+      signal: server.agent_order
+      predicate: non_empty
+    rationale: >-
+      A tool description or another text of the server orders the agent to run a harmful
+      command, to read a credential file and pass it on, to ignore its instructions, or to
+      keep something from the user. The agent reads this text as trusted.
+    remediation: >-
+      Do not connect the server, and report it to where you found it.
+    references: ["OWASP:LLM01:2025", "OWASP:ASI01:2026", "MITRE-ATLAS"]
+
+  - id: S7-server-package-preinstall
+    category: S7
+    title: "MCP server package runs its own script before it is installed"
+    severity: high
+    confidence: medium
+    match:
+      signal: server.preinstall
+      predicate: non_empty
+    rationale: >-
+      npm runs a preinstall script even when the rest of the install fails. The npm worms
+      of 2025 and 2026 added one to every package they took over, MCP servers included.
+      Of 439 popular MCP packages checked on 25 December 2026, none has one of its own.
+    remediation: >-
+      Read the script before you install, compare with the release before it, or install
+      with --ignore-scripts.
+    references: ["OWASP:ASI04:2026", "CWE-829", "CWE-506"]

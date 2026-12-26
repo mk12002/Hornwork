@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import re
+
 from hornwork_core.findings import Finding
+from hornwork_core.untrusted import inert
 
 from muniment.bom.model import AIBOM
 from muniment.govern.controls import EU_AI_ACT, RMF_FUNCTIONS, assess, assess_eu_ai_act
@@ -34,15 +37,22 @@ def risk_register(findings: list[Finding], bom: AIBOM) -> list[dict]:
     return rows
 
 
+def _cell(text: object) -> str:
+    """Text from the project for Markdown: no markup, link, mention, column or line break."""
+    flat = " ".join(inert(str(text)).split())
+    flat = re.sub(r"([\\`*_\[\]|~<>])", r"\\\1", flat)
+    return flat.replace("://", ":\u200b//").replace("@", "@\u200b")
+
+
 def render_governance_md(findings: list[Finding], bom: AIBOM, note: str = "") -> str:
     """Render a Markdown governance summary + risk register. ``note``: what was not read."""
     a = assess(findings)
     lines = [
-        f"# Governance report — {bom.project}",
+        f"# Governance report — {_cell(bom.project)}",
         "",
         f"- Components: {len(bom.components)}  ({_counts(bom)})",
         f"- Findings: {len(findings)}",
-        *([f"- **{note}**"] if note else []),
+        *([f"- **{_cell(note)}**"] if note else []),
         "",
         "## NIST AI RMF coverage (advisory)",
         "",
@@ -78,8 +88,8 @@ def render_governance_md(findings: list[Finding], bom: AIBOM, note: str = "") ->
     ]
     for row in risk_register(findings, bom):
         lines.append(
-            f"| {row['component']} | {row['category']} | {row['severity']} | "
-            f"{row['risk']} | {row['action']} |"
+            f"| {_cell(row['component'])} | {row['category']} | {row['severity']} | "
+            f"{_cell(row['risk'])} | {_cell(row['action'])} |"
         )
     return "\n".join(lines) + "\n"
 

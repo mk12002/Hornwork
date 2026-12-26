@@ -25,7 +25,7 @@ from hornwork_core.clients import (
     looks_like_mcp_config,
 )
 from hornwork_core.limits import DEFAULT_LIMITS, Limits
-from hornwork_core.servercode import looks_like_server
+from hornwork_core.servercode import READABLE, looks_like_server, package_entries
 
 FileKind = Literal["context", "skill", "skill_file", "mcp_config", "agent_settings"]
 Scope = Literal["user", "project"]
@@ -145,7 +145,7 @@ def build_inventory(
     lim = limits or DEFAULT_LIMITS
     inv = ContextInventory(target=str(target))
     if target.is_file():
-        if target.suffix.lower() == ".py" and looks_like_server(target):
+        if target.suffix.lower() in READABLE and looks_like_server(target):
             inv.server_files.append(target)
         kind = _classify_single(target)
         if kind is not None:
@@ -185,7 +185,10 @@ def build_inventory(
     except OSError:  # pragma: no cover - platform oddities reading links
         pass
 
-    inv.server_files = [p for p in files if p.suffix.lower() == ".py" and looks_like_server(p)]
+    inv.server_files = [
+        p for p in files if p.suffix.lower() in READABLE and looks_like_server(p)
+    ]
+    inv.server_files += [p for p in package_entries(target) if p not in inv.server_files]
     for path in files:
         rel = path.relative_to(target)
         owner = _owning_skill(path, inv.skill_roots)

@@ -223,7 +223,8 @@ start a stdio server to list its tools, or `hornwork observe`, which runs a serv
 
 ### P18: Quality gate
 
-ruff + mypy (strict) + pytest are green across all five packages: **683 tests**.
+ruff + mypy (strict) + pytest are green across all five packages: **more than 900 tests** in 0.5.0. CI runs them on Python 3.11, 3.12 and
+3.13. The picture is from an earlier run, with fewer tests.
 
 ![P18](proof/p18.svg)
 

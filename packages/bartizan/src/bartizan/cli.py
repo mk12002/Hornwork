@@ -429,6 +429,10 @@ def lock(
     path = lockfile or lf.default_lockfile(target)
     inventory = build_inventory(target)
     if not verify_mode:
+        if path.is_symlink():
+            _err.print(f"{path} is a symbolic link; remove it or pass --lockfile", style="bold red",
+                       markup=False)
+            raise typer.Exit(code=2)
         entries = lf.compute_entries(inventory)
         path.write_text(lf.render(entries), encoding="utf-8", newline="\n")
         _err.print(f"[green]locked {len(entries)} artifact(s) → {path}[/green]")

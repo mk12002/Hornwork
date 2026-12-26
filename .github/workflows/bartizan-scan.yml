@@ -173,6 +173,10 @@ jobs:
   context-gate:
     name: Gate this repository's own agent context
     runs-on: ubuntu-latest
+    env:
+      # An inert server that is poisoned on purpose, for the tests of live inspection. Only this
+      # file is waived, and the report still says that a finding was suppressed.
+      BARTIZAN_SUPPRESS_PATHS: '["packages/bartizan/fixtures/mcp/poisoned_server.py"]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

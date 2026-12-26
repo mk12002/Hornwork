@@ -30,9 +30,9 @@ _CDX_SEVERITY: dict[Severity, str] = {
 def _advisory_id(finding: Finding) -> str:
     """The advisory identifier (GHSA/CVE) — from references, falling back to the id."""
     for ref in finding.references:
-        if ref and ref != "OSV":
+        if ref.startswith("GHSA-"):
             return ref
-    return finding.id
+    return next((r for r in finding.references if r != "OSV"), finding.id)
 
 
 def _vulnerability(finding: Finding) -> dict:

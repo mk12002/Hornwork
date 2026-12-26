@@ -410,7 +410,7 @@ Implementations:
 enabled = false                     # master switch; also requires --ai on the CLI
 provider = "ollama"                 # ollama | openai_compat | anthropic
 model    = "qwen2.5-coder"
-base_url = "http://localhost:11434" # for ollama / openai_compat
+base_url = "http://localhost:11434" # in a file: this computer only; else BARTIZAN_AI__BASE_URL
 # api_key read from env: BARTIZAN_AI_API_KEY  (never store keys in the file)
 max_findings_to_enrich = 25         # cap ALL provider calls → cap cost
 ```
@@ -545,8 +545,9 @@ harmless markers. This is a hard rule (see `CLAUDE.md` Principle 1).
 > [`docs/guides/context.md`](guides/context.md) and the S-family in
 > [`docs/reference/taxonomy.md`](reference/taxonomy.md).
 >
-> **0.5: server code.** The context scanner also reads the Python code behind local MCP servers
-> (`hornwork_core/servercode/`, shared with Keepward). It is a data-flow analysis over `ast`: every expression has
+> **0.5: server code.** The context scanner also reads the Python, JavaScript and TypeScript code behind local MCP
+> servers (`hornwork_core/servercode/`, shared with Keepward). JavaScript is parsed with tree-sitter and rewritten into the same
+> form as Python, so one data-flow analysis serves both: every expression has
 > labels for where its data came from (environment, credential file, network, decoded literal, parameter), and a
 > finding needs *private data reaching a network call* or *network data being run*. "Uses the network without saying
 > so" is deliberately not a finding, because most honest tools do. Detection policy stays in

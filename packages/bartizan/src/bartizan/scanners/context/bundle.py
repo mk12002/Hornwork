@@ -27,6 +27,7 @@ from pathlib import Path
 import yaml
 from hornwork_core.limits import read_bounded
 from hornwork_core.signals import SignalBundle
+from hornwork_core.untrusted import load_yaml
 
 from bartizan.scanners.context.inventory import ContextFile, ContextInventory
 
@@ -92,7 +93,7 @@ def _file_signals(f: ContextFile, bundle: SignalBundle) -> None:
 def _package_json(f: ContextFile, bundle: SignalBundle) -> None:
     try:
         data = json.loads(read_bounded(f.path, 1024 * 1024).decode("utf-8", errors="replace"))
-    except (OSError, json.JSONDecodeError, RecursionError):
+    except (OSError, ValueError, RecursionError):
         return
     scripts = data.get("scripts") if isinstance(data, dict) else None
     if not isinstance(scripts, dict):
@@ -127,7 +128,7 @@ def _frontmatter(f: ContextFile) -> dict[str, object] | None:
     if not m:
         return None
     try:
-        data = yaml.safe_load(m.group(1))
+        data = load_yaml(m.group(1))
     except (yaml.YAMLError, RecursionError):
         return None
     return data if isinstance(data, dict) else None

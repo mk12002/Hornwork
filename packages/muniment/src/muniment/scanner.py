@@ -15,7 +15,9 @@ from muniment.analyze import collect as collect_signals
 from muniment.bom.cyclonedx import to_cyclonedx
 from muniment.bom.model import AIBOM
 from muniment.discover import DiscoveryContext, discover_from_ctx
-from muniment.resolve import licenses, provenance, vulns
+from muniment.govern.certin import ELEMENTS
+from muniment.resolve import licenses, modelcard, provenance, vulns
+from muniment.resolve.online import Online
 from muniment.resolve.vulns import Advisory
 
 
@@ -49,10 +51,12 @@ class MunimentScanner(Scanner):
         ctx = DiscoveryContext.build(root)
         bom = discover_from_ctx(ctx)
         licenses.resolve(bom, ctx)
+        online = None if self.offline else Online()
+        modelcard.resolve(bom, ctx, frozenset(ELEMENTS), online)
         secrets = provenance.find_secrets(ctx)
 
         findings: list[Finding] = self.engine.evaluate(collect_signals(bom, secrets))
-        findings += _vuln_findings(vulns.resolve(bom, offline=self.offline))
+        findings += _vuln_findings(vulns.resolve(bom, self.offline, online))
 
         if self.scan_risk:
             from muniment.risk import bridge_risk
@@ -61,7 +65,10 @@ class MunimentScanner(Scanner):
 
         _attach(findings, bom)
 
-        meta: dict = {"aibom": bom.model_dump(mode="json"), "cyclonedx": to_cyclonedx(bom)}
+        problems = online.problems if online else []
+        lookup = "offline" if online is None else "failed" if problems else "complete"
+        meta: dict = {"vulnerability_lookup": lookup}
+        meta |= {"aibom": bom.model_dump(mode="json"), "cyclonedx": to_cyclonedx(bom)}
         if self.govern:
             from muniment.govern import assess, assess_eu_ai_act, b9_findings, risk_register
 
@@ -76,11 +83,15 @@ class MunimentScanner(Scanner):
 
         unread = _unread(ctx)
         read = len(bom.components) + len(secrets) + len(unread)
+        coverage = coverage_of(read, unread)
+        if problems and coverage == "complete":  # the project was read, a lookup failed
+            coverage = "partial"
+        unread += problems
         return ScanResult(
             target=str(root),
             target_type="system",
             tool="muniment",
-            coverage=coverage_of(read, unread),
+            coverage=coverage,
             unread=unread,
             findings=dedupe(findings),
             meta=meta,
@@ -95,14 +106,15 @@ def _vuln_findings(vuln_map: dict[str, list[Advisory]]) -> list[Finding]:
                 Finding(
                     id=f"B4-{adv.id}-{key}",
                     category="B4",
-                    title=f"Known-vulnerable dependency ({adv.id})",
+                    title=f"Known-vulnerable dependency ({adv.id}"
+                    + (", exploited in the wild)" if adv.exploited else ")"),
                     severity=adv.severity,
                     confidence="high",
                     location=Location(target="system", path=key),
-                    evidence=adv.summary,
+                    evidence=adv.text,
                     rationale="A dependency version has a published security advisory.",
                     remediation="Upgrade to a patched version.",
-                    references=["OSV", adv.id],
+                    references=["OSV", *([adv.cve] if adv.cve else []), adv.id],
                     source="analyzer",
                 )
             )

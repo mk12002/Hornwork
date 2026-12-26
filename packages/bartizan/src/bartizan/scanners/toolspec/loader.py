@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from hornwork_core.untrusted import load_yaml
 
 from bartizan.scanners.mcp.client import MCPInventory, ToolDef
 
@@ -21,7 +22,7 @@ def load_toolspec(path: Path) -> MCPInventory:
     except (OSError, UnicodeDecodeError) as exc:  # binary / unreadable is not a tool spec
         raise ToolSpecError(f"cannot read {path}: {exc}") from exc
     try:
-        data = yaml.safe_load(text)  # YAML is a superset of JSON
+        data = load_yaml(text)  # YAML is a superset of JSON
     except (yaml.YAMLError, RecursionError) as exc:
         raise ToolSpecError(f"cannot parse {path}: {exc}") from exc
     if data is None:

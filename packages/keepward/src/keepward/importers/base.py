@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from hornwork_core.untrusted import load_yaml
 
 from keepward.spec.model import AgentSpec
 from keepward.spec.normalize import normalize
@@ -63,7 +64,7 @@ def _parse(path: Path) -> Any:
         if isinstance(parsed, dict | list):
             return parsed
     try:
-        data = yaml.safe_load(text)  # YAML is a JSON superset
+        data = load_yaml(text)  # YAML is a JSON superset
     except (yaml.YAMLError, RecursionError):
         return None  # code files / non-YAML — text-based importers may still handle it
     return data if isinstance(data, dict | list) else None

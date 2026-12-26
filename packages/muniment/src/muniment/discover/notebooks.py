@@ -58,7 +58,7 @@ def discover(ctx: DiscoveryContext) -> list[Component]:
     for path in ctx.by_suffix(".ipynb"):
         try:
             nb = json.loads(ctx.read_text(path))
-        except (json.JSONDecodeError, RecursionError):
+        except (ValueError, RecursionError):
             continue
         for i, cell in enumerate(nb.get("cells", []) if isinstance(nb, dict) else []):
             if not isinstance(cell, dict) or cell.get("cell_type") != "code":

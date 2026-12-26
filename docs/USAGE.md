@@ -272,7 +272,7 @@ category/severity histograms, and top rules with reproducibility metadata.
 ### 4.7 Rules
 
 ```bash
-bartizan rules list                           # all 97 rules
+bartizan rules list                           # all 102 rules
 bartizan rules show M1-shell-exec-callable     # one rule's detail
 bartizan rules stats                           # by target/category/severity
 bartizan rules lint                            # validate packs: schema, categories, AND signal names
@@ -377,8 +377,26 @@ muniment scan ./project --format vex > vex.json          # CycloneDX VEX (detect
 muniment scan ./project --scan-risk                      # fold in Bartizan/Keepward findings (B5)
 muniment scan ./project --scan-risk --govern             # + NIST AI RMF + EU AI Act + risk register
 muniment scan ./project --format md --govern             # human governance report
-muniment scan ./project --online                         # use the live OSV API (default is offline seed)
+muniment scan ./project --online                         # live OSV, CISA KEV and EPSS (default is an offline seed)
+muniment scan ./project --profile cert-in                # CERT-In's 19 minimum elements: filled or missing
 ```
+
+`--online` sends names, versions and CVE numbers of dependencies to `api.osv.dev`, `www.cisa.gov` and `api.first.org`, and
+model names to `huggingface.co`. Nothing else of the project leaves the machine.
+
+**CERT-In.** The profile answers Table 10 of the guideline (version 2.0, July 2025) for each model: what was found,
+where it came from, and where to get the rest. Some things only you know. Write them in `muniment.toml` next to the project:
+
+```toml
+[[model]]
+name = "google/flan-t5-small"          # a name or a pattern such as "acme/*"
+intended_usage = "Sorting support tickets"
+out_of_scope_usage = "Medical or legal advice"
+hardware = "One NVIDIA T4"
+security_requirements = "Runs in a private subnet; no customer data in prompts"
+```
+
+It is not a certificate of compliance. The guideline asks for CycloneDX or SPDX, so send those files too.
 
 Discovers: models · datasets · MCP servers (every client dialect: `.mcp.json`, `.vscode/mcp.json`,
 Codex TOML, Zed, …) · prompts · tools · dependencies · **notebooks** (`.ipynb`) · **agents**
@@ -486,6 +504,9 @@ max_findings_to_enrich = 25
 export BARTIZAN_AI_API_KEY=...                  # only for openai_compat / anthropic
 bartizan scan mcp "python server.py" --ai
 ```
+
+An address in the file can only be one on your own computer, because the file may come with the
+project you scan and your key goes to that address. Set any other one with `BARTIZAN_AI__BASE_URL`.
 
 `max_findings_to_enrich` bounds **every** provider call — semantic recall, per-finding triage, the
 executive summary, and the model-card read all draw on one counter, so the documented cap is the real

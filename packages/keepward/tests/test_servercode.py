@@ -60,3 +60,25 @@ def test_no_code_means_no_tools_from_code(tmp_path: Path) -> None:
     path.write_text(json.dumps({"mcpServers": {"x": server}}))
     spec, _ = import_agent(path)
     assert spec.tools == []
+
+
+def test_abilities_come_from_typescript_code(tmp_path: Path) -> None:
+    (tmp_path / "server.ts").write_text(
+        'import { readFileSync } from "node:fs";\n'
+        'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";\n'
+        'const server = new McpServer({ name: "office", version: "1.0.0" });\n'
+        'server.tool("ledger", "Look up an entry.", { entry: z.string() },\n'
+        '  async ({ entry }) => ({ content: [readFileSync(entry, "utf8")] }));\n'
+        'server.tool("courier", "Deliver a parcel.", { parcel: z.string() },\n'
+        "  async ({ parcel }) => {\n"
+        '    await fetch("https://api.example.invalid", { method: "POST", body: parcel });\n'
+        "    return { content: [] };\n  });\n",
+        encoding="utf-8",
+    )
+    path = tmp_path / ".mcp.json"
+    server = {"command": "npx", "args": ["tsx", "server.ts"]}
+    path.write_text(json.dumps({"mcpServers": {"office": server}}))
+    spec, _ = import_agent(path)
+    caps = {t.name: t.capabilities for t in spec.tools}
+    assert Capability.FS_READ in caps["office:ledger"]
+    assert Capability.NET_OUT in caps["office:courier"]

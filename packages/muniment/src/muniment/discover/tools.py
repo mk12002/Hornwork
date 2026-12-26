@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import yaml
+from hornwork_core.untrusted import load_yaml
 
 from muniment.bom.model import Component, ComponentType, Provenance
 from muniment.discover.base import DiscoveryContext, register
@@ -49,8 +50,8 @@ def discover(ctx: DiscoveryContext) -> list[Component]:
     for path in ctx.by_suffix(".json", ".yaml", ".yml"):
         text = ctx.read_text(path)
         try:
-            data = yaml.safe_load(text) if path.suffix != ".json" else json.loads(text)
-        except (yaml.YAMLError, json.JSONDecodeError, RecursionError):
+            data = load_yaml(text) if path.suffix != ".json" else json.loads(text)
+        except (yaml.YAMLError, ValueError, RecursionError):
             continue
         for name, desc in _extract_tools(data):
             if name in seen:

@@ -1,6 +1,6 @@
 # Taxonomy
 
-**43 categories** across five families, **115 shipped rules** (Bartizan 97, Keepward 12,
+**43 categories** across five families, **120 shipped rules** (Bartizan 102, Keepward 12,
 Muniment 6). Every finding maps to
 exactly one category, and every category cites an external standard.
 
@@ -67,9 +67,10 @@ MCP client configs reuse the MCP codes for the same risks seen from the launch l
 credentials), **P7** (unpinned packages/images; lockfile drift from `bartizan lock --verify`),
 **P8** (plaintext remote servers).
 
-The Python code behind a local MCP server is read as well: private data that reaches the network, a credential
-file the description does not mention, and a fixed blind copy are **S4**; running a downloaded or packed payload is
-**S3**.
+The Python, JavaScript and TypeScript code behind a local MCP server is read as well. **S4**: private data that reaches
+the network, a credential file the description does not mention, a fixed blind copy. **S3**: a downloaded or packed payload
+that is run, a harmful command, files that are encrypted and deleted. **S1**: a result that orders the agent to do harm.
+**S7**: a server package that runs its own script before it is installed.
 
 **S6 is scope-aware.** Signals carry `project:` or `user:`. A permission bypass, hook, or
 endpoint override shipped *in a repository* applies to everyone who opens it and is HIGH; the

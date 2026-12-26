@@ -8,12 +8,13 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 from hornwork_core import __version__
 from hornwork_core.severity import Severity, worst_of
+from hornwork_core.untrusted import inert
 
 Confidence = Literal["low", "medium", "high"]
 Source = Literal["rule", "analyzer", "ai"]
@@ -21,17 +22,20 @@ Coverage = Literal["complete", "partial", "none"]
 # Free-form so each tool names its own domain: "model"/"mcp" (Bartizan), "agent"
 # (Keepward), "system" (Muniment).
 TargetType = str
+# Text that may quote the scanned project. Every reporter prints these fields, so they are
+# made harmless here once and not in each of them.
+Shown = Annotated[str, AfterValidator(inert)]
 
 
 class Location(BaseModel):
     """Where a finding was observed."""
 
-    target: str
-    path: str | None = None  # file / tool name / json pointer
-    detail: str | None = None  # opcode index, line, member name...
+    target: Shown
+    path: Shown | None = None  # file / tool name / json pointer
+    detail: Shown | None = None  # opcode index, line, member name...
     # The file this was found in, when ``path`` names something else (a BOM component).
     # Not part of :func:`finding_key`: it adds no identity, only a place to look.
-    file: str | None = None
+    file: Shown | None = None
 
 
 class Finding(BaseModel):
@@ -39,24 +43,24 @@ class Finding(BaseModel):
 
     id: str  # stable, e.g. "M1-pickle-reduce-os-system"
     category: str  # taxonomy code: "M1".."M7" / "P1".."P9"
-    title: str
+    title: Shown
     severity: Severity
     confidence: Confidence
     location: Location
-    evidence: str  # the concrete thing found (truncated, safe)
-    rationale: str  # why it matters
-    remediation: str  # how to fix
+    evidence: Shown  # the concrete thing found (truncated, safe)
+    rationale: Shown  # why it matters
+    remediation: Shown  # how to fix
     references: list[str] = Field(default_factory=list)
     source: Source = "rule"
     # Optional second opinion from the AI enrichment layer (source="rule" findings
     # keep their deterministic verdict; this is a clearly-separated annotation).
-    ai_assessment: str | None = None
+    ai_assessment: Shown | None = None
 
 
 class ScanResult(BaseModel):
     """The full result of one scan: findings plus metadata."""
 
-    target: str
+    target: Shown
     target_type: TargetType
     tool: str = "hornwork"  # which Hornwork tool produced this (bartizan|keepward|muniment)
     findings: list[Finding] = Field(default_factory=list)
@@ -64,7 +68,7 @@ class ScanResult(BaseModel):
     tool_version: str = __version__
     stats: dict[str, int] = Field(default_factory=dict)
     # Optional human-readable executive summary produced by the AI layer (opt-in).
-    ai_summary: str | None = None
+    ai_summary: Shown | None = None
     # Count of findings hidden by waivers or a baseline diff (for transparency).
     suppressed: int = 0
     # Optional 0–100 headline score (e.g. Keepward's agency score); shown in headers.
@@ -72,7 +76,7 @@ class ScanResult(BaseModel):
     # How much of the target was read. No findings means nothing unless this is "complete".
     coverage: Coverage = "complete"
     # What was found and could not be read, for people.
-    unread: list[str] = Field(default_factory=list)
+    unread: list[Shown] = Field(default_factory=list)
     # Tool-specific structured metadata (e.g. the normalized AgentSpec).
     meta: dict = Field(default_factory=dict)
 

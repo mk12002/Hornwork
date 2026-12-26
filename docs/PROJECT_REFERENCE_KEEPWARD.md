@@ -298,7 +298,7 @@ PRs.
   bridge / `--scan-parts`, A9 promoted from advisory to concrete part-level findings.
 - ✅ **v0.4** — optional AI enrichment (`hornwork_core.ai`).
 - ✅ **v0.5** — policy profiles (`strict` / `balanced` / `permissive`), camelCase lexicon fix.
-- ✅ **suite v0.5** — tools and abilities of a local Python server are read from its code
+- ✅ **suite v0.5** — tools and abilities of a local Python, JavaScript or TypeScript server are read from its code
   (`keepward/servercode.py`), in place of the catalog's guess.
 - ✅ **suite v0.3** — **MCP server catalog** (`keepward/catalog.py`): capabilities of well-known
   servers inferred from the launch line, so toxic flows (A2) and missing gates (A3) surface from a

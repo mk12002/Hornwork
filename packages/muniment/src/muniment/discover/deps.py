@@ -67,20 +67,26 @@ def _parse_requirements(text: str, location: str) -> list[Component]:
     return out
 
 
+def _strings(value: object) -> list[str]:
+    return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+
 def _parse_pyproject(text: str, location: str) -> list[Component]:
     try:
         data = tomllib.loads(text)
-    except (tomllib.TOMLDecodeError, ValueError, RecursionError):
+    except (ValueError, RecursionError):
         return []
     deps: list[str] = []
     project = data.get("project", {})
     if isinstance(project, dict):
-        deps += project.get("dependencies", []) or []
-        for extra in (project.get("optional-dependencies", {}) or {}).values():
-            deps += extra or []
+        deps += _strings(project.get("dependencies"))
+        extras = project.get("optional-dependencies")
+        for extra in (extras if isinstance(extras, dict) else {}).values():
+            deps += _strings(extra)
     poetry = data.get("tool", {}).get("poetry", {}) if isinstance(data.get("tool"), dict) else {}
     if isinstance(poetry, dict):
-        for name, spec in (poetry.get("dependencies", {}) or {}).items():
+        listed = poetry.get("dependencies")
+        for name, spec in (listed if isinstance(listed, dict) else {}).items():
             if name.lower() == "python":
                 continue
             ver = spec if isinstance(spec, str) else None
@@ -99,11 +105,12 @@ def _parse_package_json(text: str, location: str) -> list[Component]:
 
     try:
         data = json.loads(text)
-    except (json.JSONDecodeError, RecursionError):
+    except (ValueError, RecursionError):
         return []
     out: list[Component] = []
     for section in ("dependencies", "devDependencies"):
-        for name, ver in (data.get(section, {}) or {}).items():
+        entries = data.get(section) if isinstance(data, dict) else None
+        for name, ver in (entries if isinstance(entries, dict) else {}).items():
             clean = str(ver).lstrip("^~>=< ")
             pinned = bool(re.fullmatch(r"\d+\.\d+\.\d+", clean))
             out.append(
